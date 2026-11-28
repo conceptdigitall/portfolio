@@ -26,12 +26,12 @@ const ProjectCard = ({ project, index }: { project: Project; index: number }) =>
             rel="noopener noreferrer"
             onClick={() => trackProjectClick(project)}
             aria-label={`${project.name}: ${action} (abre em nova aba)`}
-            className={`group flex flex-col rounded-3xl overflow-hidden border transition-colors ${c
-                ? 'bg-concept-blue text-white border-concept-blue hover:bg-concept-darkblue'
-                : 'bg-night-card text-night-text border-night-line hover:border-concept-sky'
+            className={`group flex flex-col rounded-[28px] overflow-hidden border transition-colors ${c
+                ? 'bg-concept-blue text-white border-concept-electric hover:bg-concept-darkblue'
+                : 'bg-night-card text-night-text border-night-line hover:border-concept-yellow'
                 }`}
         >
-            <div className={`relative h-44 mx-2.5 mt-2.5 rounded-2xl overflow-hidden ${c ? 'bg-[#0A1C9A]' : 'bg-night-raise'}`}>
+            <div className={`relative h-44 mx-2.5 mt-2.5 rounded-[20px] overflow-hidden ${c ? 'bg-[#0A1C9A]' : 'bg-night-raise'}`}>
                 {project.image_url ? (
                     <Image
                         src={project.image_url}
@@ -68,9 +68,9 @@ const AiReceptionistCard = () => (
     <a
         href={AI_DEMO_HASH}
         aria-label="Recepcionista de IA: testar o simulador ao vivo (abre nesta página)"
-        className="group relative flex flex-col rounded-3xl overflow-hidden border border-concept-yellow/40 hover:border-concept-yellow bg-night-raise text-night-text transition-colors shadow-[0_0_25px_rgba(252,224,38,0.08)]"
+        className="group relative flex flex-col rounded-[28px] overflow-hidden border border-concept-yellow/50 hover:border-concept-yellow bg-night-raise text-night-text transition-colors"
     >
-        <div className="relative h-44 mx-2.5 mt-2.5 rounded-2xl overflow-hidden bg-[#0B1238] p-4 flex flex-col justify-end gap-2">
+        <div className="relative h-44 mx-2.5 mt-2.5 rounded-[20px] overflow-hidden bg-[#0B1238] p-4 flex flex-col justify-end gap-2">
             <span className="absolute top-3 left-3 text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-concept-yellow/15 border border-concept-yellow/30 text-concept-yellow">
                 Teste ao vivo
             </span>

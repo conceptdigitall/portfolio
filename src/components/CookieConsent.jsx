@@ -12,7 +12,6 @@ const CookieConsent = () => {
     useEffect(() => {
         const consent = localStorage.getItem('cookie_consent');
         if (consent === null) {
-            // Delay appearance slightly for better UX
             const timer = setTimeout(() => setIsVisible(true), 1000);
             return () => clearTimeout(timer);
         }
@@ -20,7 +19,6 @@ const CookieConsent = () => {
 
     const handleAccept = () => {
         grantConsent();
-        // Avisa o SiteAnalytics (Google Analytics) que o cookie foi aceito
         window.dispatchEvent(new Event('cookie-consent-change'));
         setIsVisible(false);
     };
@@ -34,56 +32,63 @@ const CookieConsent = () => {
     return (
         <AnimatePresence>
             {isVisible && (
-                <motion.div
-                    initial={{ y: 100, opacity: 0 }}
+                <motion.aside
+                    role="region"
+                    aria-label="Preferências de cookies"
+                    initial={{ y: 80, opacity: 0 }}
                     animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: 100, opacity: 0 }}
+                    exit={{ y: 80, opacity: 0 }}
                     className="fixed bottom-0 left-0 right-0 z-50 p-4 md:p-6"
                 >
-                    <div className="max-w-4xl mx-auto bg-[#0A0A0A]/95 backdrop-blur-xl border border-white/10 rounded-2xl shadow-2xl p-6 md:flex items-center gap-6">
-                        {/* Icon */}
-                        <div className="hidden md:flex p-4 rounded-xl bg-digital-primary/10 border border-digital-primary/20">
-                            <Cookie className="w-8 h-8 text-digital-primary" />
+                    <div className="relative max-w-4xl mx-auto bg-night-card border border-night-edge rounded-[28px] shadow-2xl p-5 sm:p-6 md:flex items-center gap-6">
+                        <div className="hidden md:flex p-3.5 rounded-[28px] bg-concept-blue/25 border border-concept-electric/40">
+                            <Cookie className="w-7 h-7 text-concept-yellow" aria-hidden="true" />
                         </div>
 
-                        <div className="flex-1 mb-6 md:mb-0">
-                            <h3 className="text-lg font-bold font-montserrat text-white mb-2 flex items-center gap-2">
-                                <Cookie className="w-5 h-5 text-digital-primary md:hidden" />
-                                Valorizamos sua privacidade
-                            </h3>
-                            <p className="text-gray-400 text-sm leading-relaxed">
-                                Utilizamos cookies para melhorar sua experiência e analisar o tráfego do site.
-                                Ao clicar em &quot;Aceitar&quot;, você concorda com o uso de cookies para estes fins.
-                                {' '}<Link href="/privacidade" className="underline underline-offset-2 hover:text-white">Política de privacidade</Link>.
+                        <div className="flex-1 mb-5 md:mb-0">
+                            <h2 className="text-base sm:text-lg font-bold font-poppins text-white mb-1.5 flex items-center gap-2">
+                                <Cookie className="w-5 h-5 text-concept-yellow md:hidden" aria-hidden="true" />
+                                Sua privacidade e cookies
+                            </h2>
+                            <p className="text-night-soft text-sm leading-relaxed">
+                                Scripts de análise (Google Analytics e Meta Pixel) só são ativados se você aceitar. Leia nossa{' '}
+                                <Link href="/privacidade" className="text-concept-yellow underline underline-offset-2 hover:text-white">
+                                    Política de privacidade
+                                </Link>{' '}
+                                e os{' '}
+                                <Link href="/termos" className="text-concept-yellow underline underline-offset-2 hover:text-white">
+                                    Termos de serviço
+                                </Link>.
                             </p>
                         </div>
 
-                        {/* Actions */}
-                        <div className="flex flex-col sm:flex-row gap-3 min-w-fit">
+                        <div className="flex flex-col sm:flex-row gap-2.5 min-w-fit">
                             <button
+                                type="button"
                                 onClick={handleReject}
-                                className="px-6 py-2.5 rounded-lg border border-white/10 text-white/70 hover:text-white hover:bg-white/5 transition-colors text-sm font-semibold"
+                                className="min-h-[44px] px-5 rounded-full border border-night-edge text-night-soft hover:text-white hover:border-white transition-colors text-sm font-semibold"
                             >
-                                Rejeitar
+                                Apenas essenciais
                             </button>
                             <button
+                                type="button"
                                 onClick={handleAccept}
-                                className="px-6 py-2.5 rounded-lg bg-digital-primary text-digital-black font-bold hover:bg-white hover:text-black transition-colors text-sm shadow-[0_0_20px_rgba(197,160,89,0.2)]"
+                                className="min-h-[44px] px-5 rounded-full bg-concept-yellow text-concept-ink font-bold hover:bg-white transition-colors text-sm"
                             >
-                                Aceitar Todos
+                                Aceitar todos
                             </button>
                         </div>
 
-                        {/* Close button (optional, treats as reject or just dismiss) */}
                         <button
+                            type="button"
                             onClick={handleReject}
-                            className="absolute top-4 right-4 text-white/30 hover:text-white transition-colors md:hidden"
-                            aria-label="Fechar"
+                            className="absolute top-3 right-3 min-h-[36px] min-w-[36px] flex items-center justify-center text-night-muted hover:text-white transition-colors md:hidden"
+                            aria-label="Fechar aviso de cookies"
                         >
-                            <X size={20} />
+                            <X size={18} aria-hidden="true" />
                         </button>
                     </div>
-                </motion.div>
+                </motion.aside>
             )}
         </AnimatePresence>
     );

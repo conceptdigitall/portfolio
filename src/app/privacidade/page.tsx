@@ -15,7 +15,7 @@ export const metadata: Metadata = {
  * Revise se adicionar formulário, newsletter ou outra ferramenta.
  * Não é aconselhamento jurídico: vale uma revisão de um advogado.
  */
-const UPDATED = '26 de setembro de 2026';
+const UPDATED = '28 de novembro de 2026';
 
 const H = ({ children }: { children: ReactNode }) => (
     <h2 className="font-poppins text-2xl lg:text-[28px] font-bold leading-tight pt-4">{children}</h2>
@@ -38,7 +38,7 @@ export default function Privacidade() {
                 </P>
 
                 <H>Quem é o responsável</H>
-                <P>Concept Digital, Baixada Santista, SP. [CNPJ, se houver]. Contato: WhatsApp {WHATSAPP_DISPLAY} e [E-MAIL OFICIAL].</P>
+                <P>Concept Digital, Baixada Santista, SP (com atendimento remoto para todo o Brasil). Contato oficial: WhatsApp {WHATSAPP_DISPLAY}. Os dados cadastrais completos (CNPJ e razão social) constam em cada proposta e contrato comercial. Consulte também nossos <a href="/termos" className="text-concept-yellow underline underline-offset-4 hover:text-white">Termos de serviço</a>.</P>
 
                 <H>O que coletamos</H>
                 <ul className="flex flex-col gap-3">
@@ -59,7 +59,7 @@ export default function Privacidade() {
                 <P>Apenas com os fornecedores que fazem o site funcionar: Vercel (hospedagem), Supabase (banco de dados das métricas), Google, Meta e Anthropic, nas situações descritas acima. Alguns deles guardam dados fora do Brasil.</P>
 
                 <H>Por quanto tempo</H>
-                <P>Métricas de uso ficam guardadas por até [PRAZO, ex.: 24 meses]. Conversas de WhatsApp ficam enquanto houver relação comercial ou até você pedir a exclusão.</P>
+                <P>Métricas anônimas de navegação são mantidas por até 24 meses para análise de desempenho do site. Conversas iniciadas no WhatsApp permanecem enquanto houver relação comercial ou até que você solicite a exclusão.</P>
 
                 <H>Seus direitos</H>
                 <P>

@@ -16,6 +16,38 @@
         background-color: #FCE026;
         color: #0624C7;
     }
+
+    :where(a:any-link, button, summary, input, textarea, select, [tabindex]):focus-visible {
+        outline: 2px solid #FCE026;
+        outline-offset: 3px;
+    }
+}
+
+/* Skip link acessível (WCAG 2.4.1) — visível apenas sob foco de teclado */
+.skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 100;
+    background: #FCE026;
+    color: #0B1030;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 12px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+}
+
+.skip-link:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
 }
 
 @layer utilities {
@@ -44,21 +76,7 @@
     }
 }
 
-@keyframes spin-slow {
-    0% {
-        transform: rotateX(0deg) rotateY(0deg);
-    }
-
-    100% {
-        transform: rotateX(360deg) rotateY(360deg);
-    }
-}
-
-.animate-spin-3d {
-    animation: spin-slow 20s linear infinite;
-}
-
-/* Custom Fine Grid & Lines according to the Brandbook */
+/* Grade arquitetônica fina do Brandbook Concept */
 .fine-border-h {
     height: 0.5px;
     background-color: rgba(255, 255, 255, 0.08);
@@ -72,12 +90,13 @@
 }
 
 .fine-grid {
-    background-image: 
-        linear-gradient(to right, rgba(255, 255, 255, 0.04) 0.5px, transparent 0.5px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 0.5px, transparent 0.5px);
-    background-size: 60px 60px;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.045) 0.5px, transparent 0.5px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 0.5px, transparent 0.5px);
+    background-size: 64px 64px;
 }
-/* ---------- Lobo-guará animado (home) ---------- */
+
+/* ---------- Lobo-guará geométrico (opt-in para movimento: WCAG 2.3.3) ---------- */
 .wolf path {
     fill: none;
     stroke: #FFFFFF;
@@ -88,16 +107,6 @@
 .wolf.wolf-ink path { stroke: #0624C7; }
 .wolf path.wolf-acc { stroke: #FCE026; }
 
-.wolf-draw {
-    stroke-dasharray: 1200;
-    stroke-dashoffset: 1200;
-    animation: wolf-draw 9s ease-in-out infinite both;
-}
-.wolf-d2 { animation-delay: .25s; }
-.wolf-d3 { animation-delay: .5s; }
-.wolf-d4 { animation-delay: .75s; }
-.wolf-d5 { animation-delay: 1s; }
-
 @keyframes wolf-draw {
     0% { stroke-dashoffset: 1200; }
     32% { stroke-dashoffset: 0; }
@@ -105,22 +114,152 @@
     100% { stroke-dashoffset: -1200; }
 }
 
-.wolf-float { animation: wolf-float 4.5s ease-in-out infinite; }
 @keyframes wolf-float {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
+    50% { transform: translateY(-7px); }
 }
 
-.spin { animation: concept-spin 22s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
-.orbit { animation: concept-spin 14s linear infinite; transform-origin: 50% 50%; transform-box: fill-box; }
-svg.spin, svg.orbit { transform-box: border-box; }
-@keyframes concept-spin { to { transform: rotate(360deg); } }
+@keyframes wolf-morph-fade {
+    from { opacity: 0.25; }
+    to { opacity: 1; }
+}
+
+@keyframes wolf-breathe {
+    0%, 100% { opacity: 0.65; }
+    50% { opacity: 1; }
+}
+
+@keyframes concept-spin {
+    to { transform: rotate(360deg); }
+}
 
 @media (prefers-reduced-motion: no-preference) {
+    .wolf-breathe {
+        animation: wolf-breathe 5.5s ease-in-out infinite;
+    }
+
+    .wolf-draw {
+        stroke-dasharray: 1200;
+        stroke-dashoffset: 0;
+        animation: wolf-draw 10s ease-in-out infinite both;
+    }
+    .wolf-d2 { animation-delay: 0.22s; }
+    .wolf-d3 { animation-delay: 0.44s; }
+    .wolf-d4 { animation-delay: 0.66s; }
+    .wolf-d5 { animation-delay: 0.88s; }
+
+    .wolf-float {
+        animation: wolf-float 4.8s ease-in-out infinite;
+    }
+
+    .wolf-morph-stroke {
+        animation: wolf-morph-fade 0.35s ease-out both;
+    }
+
+    .hero-wolf-parallax {
+        transform: translate3d(var(--hx, 0px), var(--hy, 0px), 0);
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .wolf-3d-tilt {
         transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
         transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    .spin {
+        animation: concept-spin 22s linear infinite;
+        transform-origin: 50% 50%;
+        transform-box: fill-box;
+    }
+
+    .orbit {
+        animation: concept-spin 14s linear infinite;
+        transform-origin: 50% 50%;
+        transform-box: fill-box;
+    }
+    svg.spin, svg.orbit { transform-box: border-box; }
+}
+
+/* ---------- Scroll-Driven Animations nativas (compositor) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+        @keyframes wolf-progress-grow {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+
+        .wolf-scroll-progress {
+            animation: wolf-progress-grow auto linear;
+            animation-timeline: scroll(root);
+        }
+    }
+
+    @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+        @keyframes wolf-glide-opacity {
+            0% { opacity: 0.35; }
+            50% { opacity: 1; }
+            100% { opacity: 0.45; }
+        }
+
+        .wolf-scroll-glide-ltr,
+        .wolf-scroll-glide-rtl {
+            animation: wolf-glide-opacity auto linear both;
+            animation-timeline: view();
+            animation-range: entry 0% exit 100%;
+        }
+    }
+}
+
+/* ---------- Lobo-guará corredor (WolfRunner) ---------- */
+.wr-part { transform-box: view-box; }
+.wr-flip { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+.wr-flip.wr-left { transform: scaleX(-1); }
+.wr-trail { opacity: 0; transition: opacity 0.25s ease-out; }
+.wr-run .wr-trail { opacity: 0.75; }
+.wr-run { --wr-cycle: 0.5s; }
+.wr-run .wr-bob { animation: wr-bob var(--wr-cycle) linear infinite; }
+.wr-run .wr-ft { animation: wr-ft var(--wr-cycle) ease-in-out infinite; }
+.wr-run .wr-fs { animation: wr-fs var(--wr-cycle) ease-in-out infinite; }
+.wr-run .wr-bt { animation: wr-bt var(--wr-cycle) ease-in-out infinite; }
+.wr-run .wr-bs { animation: wr-bs var(--wr-cycle) ease-in-out infinite; }
+.wr-run .wr-far,
+.wr-run .wr-far .wr-part { animation-delay: calc(var(--wr-cycle) * -0.14); }
+.wr-run .wr-head { animation: wr-head var(--wr-cycle) ease-in-out infinite; }
+.wr-run .wr-tail { animation: wr-tail var(--wr-cycle) ease-in-out infinite; }
+
+@keyframes wr-bob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-7px) rotate(-3deg); }
+    50% { transform: translateY(-1px) rotate(1deg); }
+    75% { transform: translateY(-5px) rotate(2deg); }
+}
+@keyframes wr-ft {
+    0%, 100% { transform: rotate(-42deg); }
+    50% { transform: rotate(38deg); }
+}
+@keyframes wr-fs {
+    0%, 100% { transform: rotate(-12deg); }
+    45% { transform: rotate(8deg); }
+    65% { transform: rotate(75deg); }
+    85% { transform: rotate(20deg); }
+}
+@keyframes wr-bt {
+    0%, 100% { transform: rotate(38deg); }
+    50% { transform: rotate(-40deg); }
+}
+@keyframes wr-bs {
+    0%, 100% { transform: rotate(-8deg); }
+    20% { transform: rotate(-70deg); }
+    50% { transform: rotate(-18deg); }
+    75% { transform: rotate(6deg); }
+}
+@keyframes wr-head {
+    0%, 100% { transform: rotate(2deg); }
+    50% { transform: rotate(-4deg); }
+}
+@keyframes wr-tail {
+    0%, 100% { transform: rotate(-8deg); }
+    50% { transform: rotate(10deg); }
 }
 
 /* Indicador de aba ativa seguro para forced-colors (WCAG 1.4.1) */
@@ -132,8 +271,4 @@ svg.spin, svg.orbit { transform-box: border-box; }
     position: absolute;
     inset: auto 18px 0;
     border-block-end: 3px solid #FCE026;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .wolf-draw, .wolf-float, .spin, .orbit { animation: none; stroke-dashoffset: 0; }
 }
