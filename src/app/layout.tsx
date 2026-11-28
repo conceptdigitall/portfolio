@@ -91,8 +91,11 @@ export default function RootLayout({
                     <AnalyticsTracker />
                 </Suspense>
                 <CookieConsent />
+                <a href="#conteudo-principal" className="skip-link">
+                    Ir para o conteúdo principal
+                </a>
                 <SiteHeader />
-                <main className="min-h-screen relative overflow-x-clip">
+                <main id="conteudo-principal" tabIndex={-1} className="min-h-screen relative overflow-x-clip focus:outline-none">
                     {children}
                 </main>
                 <SiteFooter />

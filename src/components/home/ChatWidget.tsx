@@ -22,13 +22,6 @@ const SUGGESTIONS = [
 
 const STORAGE_KEY = 'concept_chat_v1';
 
-const ChatIcon = ({ className = 'w-7 h-7' }: { className?: string }) => (
-    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z" />
-        <path d="M8.5 8.5h7M8.5 11.5h4.5" />
-    </svg>
-);
-
 const CloseIcon = () => (
     <svg viewBox="0 0 24 24" className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" aria-hidden="true">
         <path d="M6 6l12 12M18 6L6 18" />
@@ -51,15 +44,18 @@ export default function ChatWidget() {
     const listRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLTextAreaElement>(null);
 
-    // Recupera a conversa da aba atual (se existir)
+    // Recupera a conversa da aba atual (se existir) fora da fase síncrona do efeito
     useEffect(() => {
-        try {
-            const saved = sessionStorage.getItem(STORAGE_KEY);
-            if (saved) {
-                const parsed = JSON.parse(saved) as Msg[];
-                if (Array.isArray(parsed) && parsed.length) setMessages(parsed);
-            }
-        } catch { /* sem storage: segue com a saudação */ }
+        const raf = window.requestAnimationFrame(() => {
+            try {
+                const saved = sessionStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved) as Msg[];
+                    if (Array.isArray(parsed) && parsed.length) setMessages(parsed);
+                }
+            } catch { /* sem storage: segue com a saudação */ }
+        });
+        return () => window.cancelAnimationFrame(raf);
     }, []);
 
     useEffect(() => {
@@ -206,31 +202,40 @@ export default function ChatWidget() {
                             Falar no WhatsApp com um especialista
                         </a>
                         <form
-                            className="flex items-end gap-2"
+                            className="flex flex-col gap-2"
                             onSubmit={(e) => { e.preventDefault(); send(input); }}
                         >
-                            <label htmlFor="concept-chat-input" className="sr-only">Sua mensagem</label>
-                            <textarea
-                                id="concept-chat-input"
-                                ref={inputRef}
-                                rows={1}
-                                value={input}
-                                maxLength={800}
-                                onChange={(e) => setInput(e.target.value)}
-                                onKeyDown={(e) => {
-                                    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); }
-                                }}
-                                placeholder="Escreva sua dúvida..."
-                                className="flex-1 resize-none max-h-32 min-h-[46px] rounded-2xl border border-concept-line bg-concept-ground px-4 py-3 text-base sm:text-[15px] text-concept-ink placeholder:text-concept-muted focus:outline-none focus:border-concept-blue"
-                            />
-                            <button
-                                type="submit"
-                                disabled={loading || !input.trim()}
-                                aria-label="Enviar mensagem"
-                                className="w-[46px] h-[46px] rounded-full bg-concept-blue text-white flex items-center justify-center flex-shrink-0 disabled:opacity-40 hover:bg-concept-darkblue transition-colors"
-                            >
-                                <SendIcon />
-                            </button>
+                            <p id="concept-chat-lgpd" className="text-[11px] leading-snug text-concept-muted px-1">
+                                Não informe dados sensíveis (CPF, senhas ou cartões). Saiba mais na{' '}
+                                <a href="/privacidade" className="underline underline-offset-2 text-concept-blue hover:text-concept-darkblue">
+                                    Política de privacidade
+                                </a>.
+                            </p>
+                            <div className="flex items-end gap-2">
+                                <label htmlFor="concept-chat-input" className="sr-only">Sua mensagem</label>
+                                <textarea
+                                    id="concept-chat-input"
+                                    ref={inputRef}
+                                    rows={1}
+                                    value={input}
+                                    maxLength={800}
+                                    aria-describedby="concept-chat-lgpd"
+                                    onChange={(e) => setInput(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(input); }
+                                    }}
+                                    placeholder="Escreva sua dúvida..."
+                                    className="flex-1 resize-none max-h-32 min-h-[46px] rounded-2xl border border-concept-line bg-concept-ground px-4 py-3 text-base sm:text-[15px] text-concept-ink placeholder:text-concept-muted focus:outline-none focus:border-concept-blue"
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={loading || !input.trim()}
+                                    aria-label="Enviar mensagem"
+                                    className="w-[46px] h-[46px] rounded-full bg-concept-blue text-white flex items-center justify-center flex-shrink-0 disabled:opacity-40 hover:bg-concept-darkblue transition-colors"
+                                >
+                                    <SendIcon />
+                                </button>
+                            </div>
                         </form>
                     </div>
                 </div>

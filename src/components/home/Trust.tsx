@@ -13,8 +13,8 @@ const H2 = ({ children }: { children: ReactNode }) => (
 
 const FAQ = [
     {
-        q: 'Quanto custa um site com a Concept?',
-        a: 'Depende do escopo. O Ecossistema Integrado (landing page, CRM próprio e dashboard de métricas) fica em média entre R$ 1.000 e R$ 1.500. O valor exato sai no diagnóstico, antes de qualquer compromisso.',
+        q: 'Quanto custa um projeto com a Concept?',
+        a: 'O investimento depende do escopo escolhido — desde uma landing page dedicada até o Ecossistema Integrado (página, Recepcionista de IA e CRM) ou sistema sob medida. Passamos a faixa e a proposta exata no diagnóstico, antes de qualquer compromisso.',
     },
     {
         q: 'Quanto tempo leva para o site ficar pronto?',

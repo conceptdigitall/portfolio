@@ -1,8 +1,9 @@
 "use client";
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Menu, X } from 'lucide-react';
 import WhatsAppLink, { WhatsAppIcon } from './WhatsAppLink';
 import Wolf from './Wolf';
 import { WHATSAPP_DISPLAY } from '@/lib/whatsapp';
@@ -13,12 +14,12 @@ const useIsInternal = () => {
     return !!pathname && (pathname.startsWith('/admin') || pathname.startsWith('/dashboard'));
 };
 
-const Wordmark = ({ size = 'text-base' }: { size?: string }) => (
-    <span className="flex flex-col gap-1.5">
-        <span className={`font-poppins ${size} tracking-[0.32em] text-night-text`}>
+const Wordmark = ({ size = 'text-sm sm:text-base' }: { size?: string }) => (
+    <span className="flex flex-col gap-1 sm:gap-1.5">
+        <span className={`font-poppins ${size} tracking-[0.2em] sm:tracking-[0.32em] text-night-text whitespace-nowrap`}>
             <strong className="font-bold">CONCEPT</strong> <span className="font-normal">DIGITAL</span>
         </span>
-        <span className="flex w-[72px] h-[3px]" aria-hidden="true">
+        <span className="flex w-[64px] sm:w-[72px] h-[3px]" aria-hidden="true">
             <span className="flex-1 bg-concept-electric" />
             <span className="flex-1 bg-concept-yellow" />
         </span>
@@ -26,7 +27,7 @@ const Wordmark = ({ size = 'text-base' }: { size?: string }) => (
 );
 
 const NAV = [
-    { href: '/#pilares', label: 'Serviços' },
+    { href: '/#servicos', label: 'Serviços' },
     { href: '/#sistemas', label: 'Sistemas' },
     { href: '/#projetos', label: 'Projetos' },
     { href: '/#simulador-ia', label: 'Recepcionista IA' },
@@ -36,31 +37,83 @@ const NAV = [
 ];
 
 export const SiteHeader = () => {
-    if (useIsInternal()) return null;
+    const isInternal = useIsInternal();
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    useEffect(() => {
+        if (!menuOpen) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') setMenuOpen(false);
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [menuOpen]);
+
+    if (isInternal) return null;
+
     return (
-        <header className="relative z-40 border-b border-night-rule">
-            <div className="mx-auto max-w-[1440px] h-[88px] px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-6">
-                <Link href="/" aria-label="Concept Digital, página inicial">
+        <header className="sticky top-0 z-40 border-b border-night-rule bg-night/95 backdrop-blur-md overflow-x-clip">
+            <div className="mx-auto max-w-[1440px] h-[76px] sm:h-[84px] px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
+                <Link href="/" aria-label="Concept Digital, página inicial" className="min-w-0">
                     <Wordmark />
                 </Link>
-                <nav aria-label="Principal" className="hidden md:flex items-center gap-6 lg:gap-8">
+
+                <nav aria-label="Principal" className="hidden lg:flex items-center gap-6 xl:gap-8">
                     {NAV.map((n) => (
-                        <Link key={n.href} href={n.href} className="text-[15px] font-medium text-night-soft hover:text-concept-yellow transition-colors">
+                        <Link
+                            key={n.href}
+                            href={n.href}
+                            className="text-[14px] font-medium text-night-soft hover:text-concept-yellow transition-colors whitespace-nowrap"
+                        >
                             {n.label}
                         </Link>
                     ))}
                 </nav>
-                <WhatsAppLink
-                    buttonId="header_whatsapp"
-                    className="flex items-center gap-2.5 min-h-[48px] pl-2 pr-5 rounded-full bg-night-card border border-night-edge text-night-text text-[15px] font-semibold hover:border-concept-yellow transition-colors"
-                >
-                    <span className="w-8 h-8 rounded-full bg-whatsapp flex items-center justify-center">
-                        <WhatsAppIcon className="w-[18px] h-[18px] text-white" />
-                    </span>
-                    <span className="hidden sm:inline">Fale no WhatsApp</span>
-                    <span className="sm:hidden">WhatsApp</span>
-                </WhatsAppLink>
+
+                <div className="flex items-center gap-2 flex-shrink-0">
+                    <WhatsAppLink
+                        buttonId="header_whatsapp"
+                        aria-label="Falar com a Concept Digital no WhatsApp"
+                        className="flex items-center justify-center sm:justify-start gap-2.5 min-h-[44px] min-w-[44px] sm:min-w-0 sm:pl-2 sm:pr-4 rounded-full bg-night-card border border-night-edge text-night-text text-sm font-semibold hover:border-concept-yellow transition-colors"
+                    >
+                        <span className="w-7 h-7 rounded-full bg-whatsapp flex items-center justify-center flex-shrink-0">
+                            <WhatsAppIcon className="w-4 h-4 text-white" />
+                        </span>
+                        <span className="hidden sm:inline whitespace-nowrap">Fale no WhatsApp</span>
+                    </WhatsAppLink>
+
+                    <button
+                        type="button"
+                        onClick={() => setMenuOpen((o) => !o)}
+                        aria-expanded={menuOpen}
+                        aria-controls="mobile-nav-drawer"
+                        aria-label={menuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
+                        className="lg:hidden min-h-[44px] min-w-[44px] rounded-full border border-night-edge bg-night-card text-white flex items-center justify-center hover:border-concept-yellow transition-colors"
+                    >
+                        {menuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+                    </button>
+                </div>
             </div>
+
+            {menuOpen && (
+                <nav
+                    id="mobile-nav-drawer"
+                    aria-label="Menu mobile"
+                    className="lg:hidden border-t border-night-line bg-night px-4 py-4 flex flex-col gap-1"
+                >
+                    {NAV.map((n) => (
+                        <Link
+                            key={n.href}
+                            href={n.href}
+                            onClick={() => setMenuOpen(false)}
+                            className="min-h-[44px] px-3 rounded-xl flex items-center justify-between text-base font-medium text-night-soft hover:text-concept-yellow hover:bg-night-card transition-colors"
+                        >
+                            <span>{n.label}</span>
+                            <span aria-hidden="true" className="text-xs text-concept-yellow">→</span>
+                        </Link>
+                    ))}
+                </nav>
+            )}
         </header>
     );
 };
@@ -69,7 +122,7 @@ export const SiteFooter = () => {
     if (useIsInternal()) return null;
     return (
         <footer className="bg-night border-t border-night-rule">
-            <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-20 pt-16 lg:pt-20 pb-28 lg:pb-10 flex flex-col gap-14">
+            <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-20 pt-16 lg:pt-20 pb-28 lg:pb-12 flex flex-col gap-14">
                 <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(300px,1.2fr)] gap-10 xl:gap-12">
                     <div className="col-span-2 lg:col-span-3 xl:col-span-1 flex flex-col gap-5">
                         <Wordmark size="text-lg" />
@@ -80,36 +133,37 @@ export const SiteFooter = () => {
                     </div>
 
                     <nav aria-label="Navegação do rodapé" className="flex flex-col gap-3.5">
-                        <span className="text-[13px] font-semibold tracking-[0.14em] uppercase text-night-dim">Navegação</span>
+                        <span className="text-[13px] font-semibold tracking-[0.14em] uppercase text-night-soft">Navegação</span>
                         {NAV.map((n) => (
-                            <Link key={n.href} href={n.href} className="text-[15px] text-night-soft hover:text-concept-yellow transition-colors">{n.label}</Link>
+                            <Link key={n.href} href={n.href} className="text-[15px] text-night-muted hover:text-concept-yellow transition-colors">{n.label}</Link>
                         ))}
                     </nav>
 
                     <div className="flex flex-col gap-3.5">
-                        <span className="text-[13px] font-semibold tracking-[0.14em] uppercase text-night-dim">Soluções</span>
+                        <span className="text-[13px] font-semibold tracking-[0.14em] uppercase text-night-soft">Serviços</span>
                         <Link href="/recepcionista-ia" className="text-[15px] text-concept-sky hover:text-concept-yellow transition-colors font-medium">Recepcionista de IA (WhatsApp)</Link>
-                        <Link href="/#solucoes" className="text-[15px] text-night-soft hover:text-concept-yellow transition-colors">Landing pages</Link>
-                        <Link href="/#solucoes" className="text-[15px] text-night-soft hover:text-concept-yellow transition-colors">CRM e gestão de leads</Link>
-                        <Link href="/#solucoes" className="text-[15px] text-night-soft hover:text-concept-yellow transition-colors">Sistemas sob demanda</Link>
-                        <Link href="/#solucoes" className="text-[15px] text-night-soft hover:text-concept-yellow transition-colors">Ecossistema integrado</Link>
+                        <Link href="/#servicos" className="text-[15px] text-night-muted hover:text-concept-yellow transition-colors">Landing pages &amp; sites</Link>
+                        <Link href="/#servicos" className="text-[15px] text-night-muted hover:text-concept-yellow transition-colors">CRM &amp; automação</Link>
+                        <Link href="/#servicos" className="text-[15px] text-night-muted hover:text-concept-yellow transition-colors">E-commerce &amp; sistemas</Link>
+                        <Link href="/#servicos" className="text-[15px] text-night-muted hover:text-concept-yellow transition-colors">Ecossistema integrado</Link>
                     </div>
 
                     <div className="col-span-2 sm:col-span-1 flex flex-col gap-3.5">
-                        <span className="text-[13px] font-semibold tracking-[0.14em] uppercase text-night-dim">Contato</span>
+                        <span className="text-[13px] font-semibold tracking-[0.14em] uppercase text-night-soft">Contato &amp; Legal</span>
                         <WhatsAppLink buttonId="footer_whatsapp_link" className="text-[15px] text-night-soft hover:text-concept-yellow transition-colors">
                             WhatsApp {WHATSAPP_DISPLAY}
                         </WhatsAppLink>
-                        <span className="text-[15px] text-night-muted">Baixada Santista, SP</span>
-                        <Link href="/privacidade" className="text-[15px] text-night-soft hover:text-concept-yellow transition-colors">Política de privacidade</Link>
+                        <span className="text-[15px] text-night-muted">Baixada Santista, SP · Atendimento em todo o Brasil</span>
+                        <Link href="/privacidade" className="text-[15px] text-night-muted hover:text-concept-yellow transition-colors">Política de privacidade</Link>
+                        <Link href="/termos" className="text-[15px] text-night-muted hover:text-concept-yellow transition-colors">Termos de serviço</Link>
                     </div>
 
-                    <div className="col-span-2 lg:col-span-3 xl:col-span-1 self-start sm:max-w-[420px] xl:max-w-none bg-concept-blue rounded-3xl p-7 flex flex-col gap-4 text-white">
+                    <div className="col-span-2 lg:col-span-3 xl:col-span-1 self-start sm:max-w-[420px] xl:max-w-none bg-concept-blue rounded-[28px] border border-concept-electric/50 p-7 flex flex-col gap-4 text-white">
                         <span className="font-poppins text-[22px] font-bold leading-tight">Tem um projeto em mente?</span>
                         <span className="text-[15px] leading-relaxed text-white/90">Resposta direta, sem enrolação.</span>
                         <WhatsAppLink
                             buttonId="footer_whatsapp_card"
-                            className="bg-concept-yellow text-concept-ink font-semibold text-sm sm:text-[15px] min-h-[50px] px-5 py-2.5 rounded-full flex items-center justify-center text-center gap-2 hover:brightness-95 transition"
+                            className="bg-concept-yellow text-concept-ink font-semibold text-sm sm:text-[15px] min-h-[50px] px-5 py-2.5 rounded-full flex items-center justify-center text-center gap-2 hover:bg-white transition-colors"
                         >
                             <WhatsAppIcon className="w-5 h-5 flex-shrink-0" />
                             Chamar no WhatsApp
@@ -118,28 +172,10 @@ export const SiteFooter = () => {
                 </div>
 
                 <div className="border-t border-night-rule pt-7 flex flex-col sm:flex-row gap-3 justify-between items-start sm:items-center">
-                    <span className="text-sm text-night-dim">© {new Date().getFullYear()} Concept Digital. Todos os direitos reservados.</span>
-                    <a href="#" className="text-sm font-medium text-night-soft hover:text-concept-yellow transition-colors">Voltar ao topo</a>
+                    <span className="text-sm text-night-muted">© {new Date().getFullYear()} Concept Digital. Todos os direitos reservados.</span>
+                    <a href="#inicio" className="text-sm font-medium text-night-soft hover:text-concept-yellow transition-colors">Voltar ao topo ↑</a>
                 </div>
             </div>
         </footer>
-    );
-};
-
-export const WhatsAppFloat = () => {
-    if (useIsInternal()) return null;
-    return (
-        <WhatsAppLink
-            buttonId="floating_whatsapp"
-            aria-label="Falar com a Concept Digital no WhatsApp"
-            className="group fixed right-4 bottom-5 sm:right-8 sm:bottom-8 z-50 flex items-center gap-3"
-        >
-            <span className="hidden sm:inline-block bg-night-card border border-night-edge text-night-text text-sm font-semibold px-4 py-2.5 rounded-full opacity-90 group-hover:opacity-100 transition-opacity">
-                Fale com a gente
-            </span>
-            <span className="w-[60px] h-[60px] sm:w-16 sm:h-16 rounded-full bg-whatsapp border-[3px] border-night flex items-center justify-center group-hover:scale-105 transition-transform">
-                <WhatsAppIcon className="w-8 h-8 text-white" />
-            </span>
-        </WhatsAppLink>
     );
 };
