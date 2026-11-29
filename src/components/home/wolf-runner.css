@@ -1,0 +1,159 @@
+/* ---------- Lobo-guará vivo (WolfRunner: idle, walk, run, jump, lie) ---------- */
+.wr-part {
+    transform-box: view-box;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease-out;
+}
+
+.wr-flip {
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.wr-flip.wr-left {
+    transform: scaleX(-1);
+}
+
+.wr-trail {
+    opacity: 0;
+    transition: opacity 0.25s ease-out;
+}
+
+/* Vigília (idle): respiração suave, orelha atenta, olho piscando e rabo mexendo */
+.wr-idle .wr-bob {
+    animation: wr-breathe 3.4s ease-in-out infinite;
+}
+.wr-idle .wr-tail {
+    animation: wr-tail-idle 2.8s ease-in-out infinite;
+}
+.wr-idle .wr-ear {
+    animation: wr-ear-twitch 4.6s ease-in-out infinite;
+}
+.wr-idle .wr-eye {
+    animation: wr-blink 5.2s ease-in-out infinite;
+}
+
+/* Passeio (walk): trote leve de um lado pro outro na borda */
+.wr-walk {
+    --wr-cycle: 0.78s;
+}
+.wr-walk .wr-bob { animation: wr-bob-walk var(--wr-cycle) linear infinite; }
+.wr-walk .wr-ft { animation: wr-ft-walk var(--wr-cycle) ease-in-out infinite; }
+.wr-walk .wr-fs { animation: wr-fs-walk var(--wr-cycle) ease-in-out infinite; }
+.wr-walk .wr-bt { animation: wr-bt-walk var(--wr-cycle) ease-in-out infinite; }
+.wr-walk .wr-bs { animation: wr-bs-walk var(--wr-cycle) ease-in-out infinite; }
+.wr-walk .wr-far,
+.wr-walk .wr-far .wr-part { animation-delay: calc(var(--wr-cycle) * -0.45); }
+.wr-walk .wr-head { animation: wr-head var(--wr-cycle) ease-in-out infinite; }
+.wr-walk .wr-tail { animation: wr-tail var(--wr-cycle) ease-in-out infinite; }
+
+/* Corrida (run): galope energético acompanhando o scroll */
+.wr-run {
+    --wr-cycle: 0.46s;
+}
+.wr-run .wr-trail { opacity: 0.8; }
+.wr-run .wr-bob { animation: wr-bob var(--wr-cycle) linear infinite; }
+.wr-run .wr-ft { animation: wr-ft var(--wr-cycle) ease-in-out infinite; }
+.wr-run .wr-fs { animation: wr-fs var(--wr-cycle) ease-in-out infinite; }
+.wr-run .wr-bt { animation: wr-bt var(--wr-cycle) ease-in-out infinite; }
+.wr-run .wr-bs { animation: wr-bs var(--wr-cycle) ease-in-out infinite; }
+.wr-run .wr-far,
+.wr-run .wr-far .wr-part { animation-delay: calc(var(--wr-cycle) * -0.14); }
+.wr-run .wr-head { animation: wr-head var(--wr-cycle) ease-in-out infinite; }
+.wr-run .wr-tail { animation: wr-tail var(--wr-cycle) ease-in-out infinite; }
+
+/* Salto entre seções (jump): pernas estendidas, corpo inclinado, sombra reduzida */
+.wr-jump .wr-trail { opacity: 0.9; }
+.wr-jump .wr-body { transform: translateY(-6px) rotate(-11deg); }
+.wr-jump .wr-ft { transform: rotate(-48deg); }
+.wr-jump .wr-fs { transform: rotate(22deg); }
+.wr-jump .wr-bt { transform: rotate(46deg); }
+.wr-jump .wr-bs { transform: rotate(-20deg); }
+.wr-jump .wr-tail { transform: rotate(16deg); }
+.wr-jump .wr-head { transform: rotate(6deg); }
+.wr-jump .wr-shadow { transform: scaleX(0.55); opacity: 0.2; }
+
+/* Deitado na borda da seção (lie): repousa rente à linha com respiração calma */
+.wr-lie .wr-body { transform: translateY(50px); }
+.wr-lie .wr-bob { animation: wr-breathe-lie 4.2s ease-in-out infinite; }
+.wr-lie .wr-ft { transform: rotate(-76deg); }
+.wr-lie .wr-fs { transform: rotate(74deg); }
+.wr-lie .wr-bt { transform: rotate(68deg); }
+.wr-lie .wr-bs { transform: rotate(-92deg); }
+.wr-lie .wr-head { transform: translateY(6px) rotate(8deg); }
+.wr-lie .wr-tail { transform: translateY(4px) rotate(-16deg); animation: wr-tail-idle 4s ease-in-out infinite; }
+.wr-lie .wr-eye { transform: scaleY(0.28); }
+.wr-lie .wr-shadow { transform: scaleX(1.16); opacity: 0.55; }
+
+@keyframes wr-breathe {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2.5px); }
+}
+@keyframes wr-breathe-lie {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.975); }
+}
+@keyframes wr-tail-idle {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(9deg); }
+}
+@keyframes wr-ear-twitch {
+    0%, 82%, 100% { transform: rotate(0deg); }
+    88% { transform: rotate(-10deg); }
+    94% { transform: rotate(4deg); }
+}
+@keyframes wr-blink {
+    0%, 92%, 100% { transform: scaleY(1); }
+    96% { transform: scaleY(0.15); }
+}
+@keyframes wr-bob-walk {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-3px) rotate(-1deg); }
+}
+@keyframes wr-ft-walk {
+    0%, 100% { transform: rotate(-22deg); }
+    50% { transform: rotate(20deg); }
+}
+@keyframes wr-fs-walk {
+    0%, 100% { transform: rotate(-6deg); }
+    65% { transform: rotate(34deg); }
+}
+@keyframes wr-bt-walk {
+    0%, 100% { transform: rotate(22deg); }
+    50% { transform: rotate(-22deg); }
+}
+@keyframes wr-bs-walk {
+    0%, 100% { transform: rotate(-4deg); }
+    25% { transform: rotate(-36deg); }
+}
+@keyframes wr-bob {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-7px) rotate(-3deg); }
+    50% { transform: translateY(-1px) rotate(1deg); }
+    75% { transform: translateY(-5px) rotate(2deg); }
+}
+@keyframes wr-ft {
+    0%, 100% { transform: rotate(-42deg); }
+    50% { transform: rotate(38deg); }
+}
+@keyframes wr-fs {
+    0%, 100% { transform: rotate(-12deg); }
+    45% { transform: rotate(8deg); }
+    65% { transform: rotate(75deg); }
+    85% { transform: rotate(20deg); }
+}
+@keyframes wr-bt {
+    0%, 100% { transform: rotate(38deg); }
+    50% { transform: rotate(-40deg); }
+}
+@keyframes wr-bs {
+    0%, 100% { transform: rotate(-8deg); }
+    20% { transform: rotate(-70deg); }
+    50% { transform: rotate(-18deg); }
+    75% { transform: rotate(6deg); }
+}
+@keyframes wr-head {
+    0%, 100% { transform: rotate(2deg); }
+    50% { transform: rotate(-4deg); }
+}
+@keyframes wr-tail {
+    0%, 100% { transform: rotate(-8deg); }
+    50% { transform: rotate(10deg); }
+}
