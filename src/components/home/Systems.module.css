@@ -43,11 +43,29 @@
 .sceneActive { opacity: 1; visibility: visible; transform: none; }
 
 @media (max-width: 767px) {
-    .stageCol { order: -1; position: sticky; top: 0; z-index: 5; background: #06081A; padding: 10px 0 12px; }
-    .stage { position: relative; top: 0; height: 370px; border-radius: 20px; }
-    .scene { padding: 16px; transform: scale(.92) translateY(8px); transform-origin: top center; }
-    .sceneActive { transform: scale(.92); }
-    .step { min-height: 55vh; }
+    .stageCol {
+        order: -1;
+        position: sticky;
+        top: 76px;
+        z-index: 20;
+        background: linear-gradient(180deg, #06081A 88%, rgba(6, 8, 26, 0) 100%);
+        padding: 44px 0 12px;
+    }
+    .stage {
+        position: relative;
+        top: 0;
+        height: clamp(290px, 38vh, 330px);
+        border-radius: 20px;
+    }
+    .bar { height: 36px; padding: 0 14px; }
+    .scene {
+        inset: 36px 0 0 0;
+        padding: 12px;
+        transform: scale(.82) translateY(8px);
+        transform-origin: top center;
+    }
+    .sceneActive { transform: scale(.82); }
+    .step { min-height: 46vh; justify-content: flex-start; padding-top: 24px; }
 }
 
 /* ---------- Peças das telas animadas ---------- */
