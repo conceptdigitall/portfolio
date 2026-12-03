@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { WOLF_POSTURES, type WolfPostureId } from '@/data/wolfGeometry';
 import { useReducedMotion } from '@/lib/useReducedMotion';
+import { emitWolfMotionPause } from '@/lib/wolfTypes';
 
 const SECTION_TO_POSTURE: { id: string; posture: WolfPostureId }[] = [
     { id: 'inicio', posture: 'vigilia' },
@@ -191,7 +192,11 @@ export default function WolfScrollRail() {
                 {/* Controle WCAG 2.2.2 para pausar animações sem aria-pressed conflitante */}
                 <button
                     type="button"
-                    onClick={() => setUserPaused(!motionPaused)}
+                    onClick={() => {
+                        const next = !motionPaused;
+                        setUserPaused(next);
+                        emitWolfMotionPause(next);
+                    }}
                     className="rounded-full min-h-[32px] px-2 border border-night-edge text-[10px] font-montserrat font-semibold uppercase tracking-[0.12em] text-night-soft hover:text-concept-yellow hover:border-concept-yellow transition-colors"
                 >
                     {motionPaused ? 'Ativar movimento' : 'Pausar movimento'}

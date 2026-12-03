@@ -49,9 +49,18 @@ export const Faq = () => {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
             <div className="flex flex-col gap-3.5">
                 <Eyebrow>Perguntas frequentes</Eyebrow>
-                <H2>O que todo mundo pergunta antes de começar.</H2>
+                <H2>
+                    O que <span data-wolf-phrase-target="faq-pergunta">todo mundo pergunta</span> antes de começar.
+                </H2>
             </div>
-            <div className="flex flex-col border-t border-night-edge">
+            <div
+                data-wolf-anchor="faq-list"
+                data-wolf-kind="container"
+                data-wolf-pose="sit-front"
+                data-wolf-align="right"
+                data-wolf-phrase="faq-pergunta"
+                className="flex flex-col border-t border-night-edge"
+            >
                 {FAQ.map((f) => (
                     <details key={f.q} className="group border-b border-night-edge py-6">
                         <summary className="flex items-start justify-between gap-6 cursor-pointer list-none [&::-webkit-details-marker]:hidden min-h-[44px]">

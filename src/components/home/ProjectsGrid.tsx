@@ -14,10 +14,13 @@ const trackProjectClick = (project: Project) => {
     });
 };
 
-const ProjectCard = ({ project, index }: { project: Project; index: number }) => {
+const ProjectCard = ({ project, index, totalCount }: { project: Project; index: number; totalCount: number }) => {
     const c = !!project.client;
     const href = project.demo_link ?? whatsappLink(`Olá! Vi o projeto "${project.name}" no portfólio da Concept Digital e gostaria de uma apresentação.`);
     const action = project.demo_link ? 'Ver demonstração' : 'Pedir apresentação';
+
+    const firstRowTarget = Math.min(2, Math.max(0, totalCount - 1));
+    const isWolfCard = index === firstRowTarget || (index > 4 && index % 4 === 2);
 
     return (
         <a
@@ -26,6 +29,12 @@ const ProjectCard = ({ project, index }: { project: Project; index: number }) =>
             rel="noopener noreferrer"
             onClick={() => trackProjectClick(project)}
             aria-label={`${project.name}: ${action} (abre em nova aba)`}
+            data-wolf-anchor={isWolfCard ? `projeto-card-${project.id}` : undefined}
+            data-wolf-kind={isWolfCard ? 'card' : undefined}
+            data-wolf-pose={isWolfCard ? (index === 2 ? 'sit-front' : 'sit-side') : undefined}
+            data-wolf-align={isWolfCard ? 'right' : undefined}
+            data-wolf-priority={index === 2 ? 'high' : undefined}
+            data-wolf-phrase={isWolfCard ? 'projetos-ativos' : undefined}
             className={`group flex flex-col rounded-[28px] overflow-hidden border transition-colors ${c
                 ? 'bg-concept-blue text-white border-concept-electric hover:bg-concept-darkblue'
                 : 'bg-night-card text-night-text border-night-line hover:border-concept-yellow'
@@ -106,7 +115,7 @@ const ProjectsGrid = () => {
                 <div className="flex flex-col gap-3.5">
                     <span className="text-sm font-semibold tracking-[0.14em] uppercase text-concept-yellow">Projetos</span>
                     <h2 className="font-poppins text-[34px] sm:text-5xl lg:text-[56px] font-bold leading-[1.08] tracking-[-0.02em] max-w-[720px]">
-                        Ativos digitais que já construímos.
+                        <span data-wolf-phrase-target="projetos-ativos">Ativos digitais</span> que já construímos.
                     </h2>
                 </div>
                 <div role="group" aria-label="Filtrar projetos" className="flex gap-2.5 overflow-x-auto -mr-4 pr-4 pb-1 lg:mr-0 lg:pr-0">
@@ -117,7 +126,10 @@ const ProjectsGrid = () => {
                             <button
                                 key={f.id}
                                 type="button"
-                                onClick={() => setActive(f.id)}
+                                onClick={() => {
+                                    setActive(f.id);
+                                    window.dispatchEvent(new CustomEvent('concept:wolf-nudge'));
+                                }}
                                 aria-pressed={on}
                                 className={`flex-shrink-0 min-h-[46px] px-[18px] rounded-full flex items-center gap-2 text-[15px] font-medium border-[1.5px] transition-colors ${on
                                     ? 'bg-night-text text-night border-night-text'
@@ -134,10 +146,10 @@ const ProjectsGrid = () => {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-10">
                 {(active === 'all' || active === 'sys') && <AiReceptionistCard />}
                 {list.map((p, i) => (
-                    <ProjectCard key={p.id} project={p} index={i} />
+                    <ProjectCard key={p.id} project={p} index={i} totalCount={list.length} />
                 ))}
             </div>
             <AiReceptionistModal />

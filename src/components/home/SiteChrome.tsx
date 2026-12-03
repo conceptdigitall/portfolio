@@ -121,7 +121,13 @@ export const SiteHeader = () => {
 export const SiteFooter = () => {
     if (useIsInternal()) return null;
     return (
-        <footer className="bg-night border-t border-night-rule">
+        <footer
+            data-wolf-anchor="footer-exit"
+            data-wolf-kind="footer"
+            data-wolf-pose="idle"
+            data-wolf-align="left"
+            className="bg-night border-t border-night-rule"
+        >
             <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-20 pt-16 lg:pt-20 pb-28 lg:pb-12 flex flex-col gap-14">
                 <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(300px,1.2fr)] gap-10 xl:gap-12">
                     <div className="col-span-2 lg:col-span-3 xl:col-span-1 flex flex-col gap-5">

@@ -25,6 +25,7 @@ export default function ServicesShowcase() {
             e.preventDefault();
             setSelectedId(CONCEPT_SERVICES[nextIdx].id);
             tabRefs.current[nextIdx]?.focus();
+            window.dispatchEvent(new CustomEvent('concept:wolf-nudge'));
         }
     };
 
@@ -40,7 +41,7 @@ export default function ServicesShowcase() {
                         Nossos Serviços · 05 Frentes
                     </span>
                     <h2 className="font-poppins text-[32px] sm:text-5xl lg:text-[54px] font-bold leading-[1.06] tracking-[-0.02em] text-white">
-                        Engenharia de vendas sob medida, do primeiro clique ao sistema rodando.
+                        <span data-wolf-phrase-target="servicos-engenharia">Engenharia de vendas</span> sob medida, do primeiro clique ao sistema rodando.
                     </h2>
                 </div>
                 <p className="text-base sm:text-[17px] leading-relaxed text-night-muted max-w-[440px]">
@@ -68,7 +69,10 @@ export default function ServicesShowcase() {
                                 aria-selected={isSelected}
                                 aria-controls={`service-panel-${service.id}`}
                                 tabIndex={isSelected ? 0 : -1}
-                                onClick={() => setSelectedId(service.id)}
+                                onClick={() => {
+                                    setSelectedId(service.id);
+                                    window.dispatchEvent(new CustomEvent('concept:wolf-nudge'));
+                                }}
                                 onKeyDown={(e) => handleTabKeyDown(e, index)}
                                 className={`group relative flex-none lg:flex-auto min-w-[210px] lg:min-w-0 text-left px-4 py-4 border transition-colors rounded-2xl flex flex-col gap-1 ${
                                     isSelected
@@ -114,6 +118,12 @@ export default function ServicesShowcase() {
                                 hidden={!isSelected}
                             >
                                 <div
+                                    data-wolf-anchor={`servico-panel-${service.id}`}
+                                    data-wolf-kind="card"
+                                    data-wolf-pose="sit-side"
+                                    data-wolf-align="right"
+                                    data-wolf-priority="high"
+                                    data-wolf-phrase="servicos-engenharia"
                                     className={`border rounded-[28px] p-6 sm:p-8 lg:p-10 flex flex-col gap-7 ${
                                         service.featured
                                             ? 'bg-night-card border-concept-electric'

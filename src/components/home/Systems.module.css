@@ -27,7 +27,7 @@
 .stageCol { position: relative; }
 .stage {
     position: sticky;
-    top: calc(50vh - 250px);
+    top: max(168px, calc(50vh - 235px));
     height: 500px;
     border: 1px solid var(--line);
     border-radius: 28px;

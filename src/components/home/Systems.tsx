@@ -57,6 +57,7 @@ export default function Systems() {
     // Repete a animação da etapa atual a cada 10 s, para quem parar de rolar.
     // O relógio recomeça quando a etapa ou o nicho mudam, para não cortar uma animação no meio.
     useEffect(() => {
+        window.dispatchEvent(new CustomEvent('concept:wolf-nudge'));
         const id = setInterval(() => setReplay((r) => r + 1), 10000);
         return () => clearInterval(id);
     }, [active, nicheId]);
@@ -111,7 +112,7 @@ export default function Systems() {
                                 {String(i + 1).padStart(2, '0')} · {st.label}
                             </span>
                             <h3 className="font-poppins text-[26px] lg:text-[34px] font-bold leading-[1.15] tracking-[-0.01em] mt-2.5 mb-3">
-                                {st.title}
+                                <span data-wolf-phrase-target={`sistemas-step-${i}`}>{st.title}</span>
                             </h3>
                             <p className="text-base leading-relaxed text-night-muted max-w-[42ch]">{st.text}</p>
                             {st.tag && (
@@ -125,7 +126,15 @@ export default function Systems() {
                 </div>
 
                 <div className={s.stageCol}>
-                    <div className={s.stage}>
+                    <div
+                        data-wolf-anchor={`sistemas-stage-${active}`}
+                        data-wolf-kind="container"
+                        data-wolf-pose={active % 2 === 0 ? 'sit-front' : 'sit-side'}
+                        data-wolf-align={active % 2 === 0 ? 'right' : 'center'}
+                        data-wolf-priority="high"
+                        data-wolf-phrase={`sistemas-step-${active}`}
+                        className={s.stage}
+                    >
                         <div className={s.progress} style={{ width: `${((active + 1) / steps.length) * 100}%` }} />
                         <div className={s.bar}>
                             <i /><i /><i />
@@ -149,11 +158,18 @@ export default function Systems() {
             </div>
 
             {/* Faixa do simulador */}
-            <div className="rounded-[28px] border border-night-line p-6 sm:p-10 lg:p-11 grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 lg:gap-10 items-center bg-[radial-gradient(90%_120%_at_100%_50%,rgba(6,36,199,0.35),transparent_60%)] bg-night-card">
+            <div
+                data-wolf-anchor="sistemas-simulador"
+                data-wolf-kind="container"
+                data-wolf-pose="sit-front"
+                data-wolf-align="right"
+                data-wolf-phrase="sistemas-recepcionista"
+                className="rounded-[28px] border border-night-line p-6 sm:p-10 lg:p-11 grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] gap-6 lg:gap-10 items-center bg-[radial-gradient(90%_120%_at_100%_50%,rgba(6,36,199,0.35),transparent_60%)] bg-night-card"
+            >
                 <div className="flex flex-col gap-3">
                     <span className="text-sm font-semibold tracking-[0.14em] uppercase text-concept-yellow">Teste agora</span>
                     <h3 className="font-poppins text-2xl lg:text-[30px] font-bold leading-[1.15]">
-                        Converse com a recepcionista como se fosse seu cliente.
+                        Converse com a <span data-wolf-phrase-target="sistemas-recepcionista">recepcionista</span> como se fosse seu cliente.
                     </h3>
                     <p className="text-night-muted">Escolha o nicho, faça uma pergunta e tente marcar um horário. Funciona no navegador, sem cadastro.</p>
                     <SimulatorLink niche={niche} className="mt-3">Abrir simulador</SimulatorLink>
@@ -173,14 +189,22 @@ export default function Systems() {
                     <div className="flex flex-col gap-3.5">
                         <span className="text-sm font-semibold tracking-[0.14em] uppercase text-concept-yellow">Clientes reais</span>
                         <h3 className="font-poppins text-[30px] lg:text-[40px] font-bold leading-[1.1] tracking-[-0.01em]">
-                            Sistemas no ar, com gente usando.
+                            <span data-wolf-phrase-target="sistemas-ar">Sistemas no ar</span>, com gente usando.
                         </h3>
                     </div>
                     <p className="text-night-muted max-w-[40ch]">Cada projeto resolve um gargalo do dia a dia do negócio. Clique para ver o site funcionando.</p>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-                    {SYSTEM_CASES.map((c) => (
-                        <article key={c.name} className="flex flex-col rounded-[28px] overflow-hidden border border-night-line bg-night-card hover:border-night-edge transition-colors">
+                    {SYSTEM_CASES.map((c, idx) => (
+                        <article
+                            key={c.name}
+                            data-wolf-anchor={idx % 2 === 1 ? `sistemas-case-${idx}` : undefined}
+                            data-wolf-kind={idx % 2 === 1 ? 'card' : undefined}
+                            data-wolf-pose={idx % 2 === 1 ? 'sit-side' : undefined}
+                            data-wolf-align={idx % 2 === 1 ? 'right' : undefined}
+                            data-wolf-phrase={idx % 2 === 1 ? 'sistemas-ar' : undefined}
+                            className="flex flex-col rounded-[28px] overflow-hidden border border-night-line bg-night-card hover:border-night-edge transition-colors"
+                        >
                             <div className="relative aspect-[16/10] overflow-hidden border-b border-night-line bg-black">
                                 <div className={`absolute inset-x-0 top-0 h-[118%] ${s.shotImg}`}>
                                     <Image
