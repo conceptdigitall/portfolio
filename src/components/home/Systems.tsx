@@ -127,10 +127,10 @@ export default function Systems() {
 
                 <div className={s.stageCol}>
                     <div
-                        data-wolf-anchor={`sistemas-stage-${active}`}
+                        data-wolf-anchor="sistemas-stage"
                         data-wolf-kind="container"
-                        data-wolf-pose={active % 2 === 0 ? 'sit-front' : 'sit-side'}
-                        data-wolf-align={active % 2 === 0 ? 'right' : 'center'}
+                        data-wolf-pose="sit-front"
+                        data-wolf-align="right"
                         data-wolf-priority="high"
                         data-wolf-phrase={`sistemas-step-${active}`}
                         className={s.stage}

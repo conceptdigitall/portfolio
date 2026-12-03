@@ -254,6 +254,8 @@ export function useWolfRuntime({
             } else if (activeAnchor) {
                 const live = resolveAnchorElement(activeAnchor.el, m, currentRatioX);
                 if (live) {
+                    // Mesmo card, frase nova (ex.: etapa ativa em Sistemas): só troca o destaque, sem pular
+                    if (live.phraseId !== activeAnchor.phraseId) applyAnchorHighlight(live, false);
                     activeAnchor = live;
                     viewY = live.viewY;
                     if (strollTargetRatioX !== null) {
