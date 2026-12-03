@@ -3,10 +3,10 @@ import { createWolfActorPresenter, followThrownTargetScroll } from './wolfActorD
 import {
     applyAnchorHighlight,
     computeSafeBounds,
-    findDropTargetAnchor,
     resolveAnchorElement,
     selectBestAnchor,
 } from './wolfAnchors';
+import { collectUniversalDropSurfaces, findDropTargetAnchor } from './wolfDrop';
 import {
     buildJumpTrajectory,
     CURVES,
@@ -59,7 +59,7 @@ export function useWolfRuntime({
         let dropEls: HTMLElement[] = [];
         const refreshElements = () => {
             anchorEls = Array.from(document.querySelectorAll<HTMLElement>('[data-wolf-anchor]'));
-            dropEls = Array.from(document.querySelectorAll<HTMLElement>('[data-wolf-anchor], [data-wolf-drop="true"]'));
+            dropEls = collectUniversalDropSurfaces();
         };
         refreshElements();
 
@@ -95,7 +95,7 @@ export function useWolfRuntime({
             if (entryRunActive || dragRef.current.active) return;
             const m = dom.getMetrics();
 
-            if (manualLockScrollY !== null && Math.abs(m.scrollY - manualLockScrollY) < 160) return;
+            if (manualLockScrollY !== null && Math.abs(m.scrollY - manualLockScrollY) < 280) return;
             manualLockScrollY = null;
 
             if (m.scrollRatio >= 0.98) {
@@ -139,6 +139,7 @@ export function useWolfRuntime({
         };
 
         grabCbRef.current = () => {
+            refreshElements();
             jump = stroll = null;
             entryRunActive = exitingRight = exitedOffscreen = false;
             dom.setFacing(false);

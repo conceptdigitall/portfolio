@@ -1,25 +1,29 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, type CSSProperties } from 'react';
 import WhatsAppLink, { WhatsAppIcon } from './WhatsAppLink';
 import { AI_DEMO_HASH } from './AiReceptionistModal';
+import HeroFilmModal from './HeroFilmModal';
 import { projects, nicheCount } from '@/data/portfolio';
+import { WOLF_POSTURES } from '@/data/wolfGeometry';
 import { useReducedMotion } from '@/lib/useReducedMotion';
 
-type FullscreenVideo = HTMLVideoElement & { webkitRequestFullscreen?: () => void };
+const HERO_WOLF = WOLF_POSTURES[0];
 
 export default function HeroCinema() {
-    const videoRef = useRef<FullscreenVideo>(null);
+    const previewRef = useRef<HTMLVideoElement>(null);
+    const stageRef = useRef<HTMLElement>(null);
     const reducedMotion = useReducedMotion();
     const [playing, setPlaying] = useState(true);
-    const [muted, setMuted] = useState(true);
+    const [modalOpen, setModalOpen] = useState(false);
 
     const clientCount = projects.filter((p) => p.client).length;
+    const wolfMotion = !reducedMotion;
 
     useEffect(() => {
-        const v = videoRef.current;
+        const v = previewRef.current;
         if (!v) return;
-        if (reducedMotion) {
+        if (reducedMotion || modalOpen) {
             v.pause();
             return;
         }
@@ -27,10 +31,10 @@ export default function HeroCinema() {
         v.play()
             .then(() => setPlaying(true))
             .catch(() => setPlaying(false));
-    }, [reducedMotion]);
+    }, [reducedMotion, modalOpen]);
 
-    const togglePlay = () => {
-        const v = videoRef.current;
+    const togglePreviewPlay = () => {
+        const v = previewRef.current;
         if (!v) return;
         if (v.paused) {
             v.play().then(() => setPlaying(true)).catch(() => {});
@@ -40,205 +44,240 @@ export default function HeroCinema() {
         }
     };
 
-    const toggleMute = () => {
-        const v = videoRef.current;
-        if (!v) return;
-        if (v.muted) {
-            // Narração começa no segundo zero: reinicia ao ativar som para não perder a abertura.
-            v.currentTime = 0;
-            v.muted = false;
-            setMuted(false);
-            if (v.paused) v.play().then(() => setPlaying(true)).catch(() => {});
-        } else {
-            v.muted = true;
-            setMuted(true);
-        }
+    const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+        if (!wolfMotion) return;
+        const el = stageRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width;
+        const y = (e.clientY - rect.top) / rect.height;
+        el.style.setProperty('--hx', `${((x - 0.5) * 14).toFixed(1)}px`);
+        el.style.setProperty('--hy', `${((y - 0.5) * 10).toFixed(1)}px`);
     };
 
-    const openFullscreen = () => {
-        const v = videoRef.current;
-        if (!v) return;
-        if (v.muted) {
-            v.currentTime = 0;
-            v.muted = false;
-            setMuted(false);
-        }
-        if (v.paused) v.play().then(() => setPlaying(true)).catch(() => {});
-        if (v.requestFullscreen) v.requestFullscreen().catch(() => {});
-        else if (v.webkitRequestFullscreen) v.webkitRequestFullscreen();
+    const handlePointerLeave = () => {
+        const el = stageRef.current;
+        if (!el) return;
+        el.style.setProperty('--hx', '0px');
+        el.style.setProperty('--hy', '0px');
     };
 
     return (
         <section
             id="inicio"
-            className="relative min-h-[min(calc(100svh-84px),840px)] flex flex-col justify-between overflow-hidden border-b border-night-line bg-night"
+            ref={stageRef}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={handlePointerLeave}
+            style={{ '--hx': '0px', '--hy': '0px' } as CSSProperties}
+            className="relative min-h-[min(calc(100svh-84px),860px)] flex flex-col justify-between overflow-hidden border-b border-night-line bg-night"
         >
-            {/* Palco de Vídeo Institucional Full-Bleed */}
-            <div className="absolute inset-0 z-0 overflow-hidden bg-night">
-                <video
-                    ref={videoRef}
-                    src="/film/concept-film.mp4"
-                    poster="/film/concept-film-poster.jpg"
-                    className="h-full w-full object-cover object-center scale-[1.01] opacity-70 lg:opacity-80"
-                    playsInline
-                    loop
-                    muted
-                    preload="metadata"
-                    onPlay={() => setPlaying(true)}
-                    onPause={() => setPlaying(false)}
-                    onVolumeChange={() => setMuted(videoRef.current?.muted ?? true)}
-                    aria-label="Filme institucional da Concept Digital apresentando sites, recepcionista de IA e CRM"
-                />
-                {/* Máscara editorial assimétrica para alto contraste WCAG AA no texto à esquerda */}
-                <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-r from-[#06081A] via-[#06081A]/95 via-48% to-[#06081A]/25"
-                />
-                <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#06081A] via-transparent to-[#06081A]/65"
-                />
-                {/* Grade arquitetônica fina do Brandbook */}
-                <div aria-hidden="true" className="absolute inset-0 fine-grid opacity-45" />
+            {/* Fundo limpo Brandbook + grade arquitetônica sutil */}
+            <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-night">
+                <div className="absolute inset-0 fine-grid opacity-45" />
+                <div className="absolute -top-24 right-[-6%] w-[520px] h-[520px] rounded-full bg-concept-blue/12 blur-3xl" />
             </div>
 
-            {/* Conteúdo Editorial Assimétrico */}
-            <div className="relative z-20 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-20 pt-14 sm:pt-20 lg:pt-24 pb-10 flex-1 flex flex-col justify-center">
-                <div className="max-w-[720px] flex flex-col gap-6 sm:gap-7">
-                    {/* Selo editorial afiado (âncora inicial no mobile) */}
-                    <div
-                        data-wolf-anchor="hero-badge"
-                        data-wolf-kind="card"
-                        data-wolf-pose="sit-front"
-                        data-wolf-align="right"
-                        data-wolf-hero="true"
-                        data-wolf-phrase="hero-clientes"
-                        className="inline-flex items-center gap-2.5 self-start border border-night-edge bg-night/90 px-3.5 py-2 rounded-full max-w-full"
-                    >
-                        <span className="w-2 h-2 rounded-full bg-concept-yellow flex-shrink-0" aria-hidden="true" />
-                        <span className="font-montserrat text-[10px] sm:text-xs font-bold tracking-[0.14em] sm:tracking-[0.18em] uppercase text-night-soft">
-                            Concept Digital · Engenharia de Vendas
-                        </span>
-                    </div>
+            {/* Marca d'água geométrica discreta do lobo-guará no fundo */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none hidden lg:block absolute right-[4%] top-[10%] z-0 w-[340px] opacity-[0.16] hero-wolf-parallax"
+            >
+                <svg viewBox="0 0 400 300" className="w-full h-auto overflow-visible">
+                    <g opacity="0.4">
+                        {HERO_WOLF.facetPaths.map((d, idx) => (
+                            <path key={idx} d={d} fill="none" stroke="#3D5BFF" strokeWidth="1.4" />
+                        ))}
+                    </g>
+                    <g opacity="0.75">
+                        {HERO_WOLF.basePaths.map((d, idx) => (
+                            <path
+                                key={idx}
+                                d={d}
+                                fill="none"
+                                stroke="#FFFFFF"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className={wolfMotion ? 'wolf-breathe' : ''}
+                            />
+                        ))}
+                    </g>
+                    <g>
+                        {HERO_WOLF.accentPaths.map((d, idx) => (
+                            <path
+                                key={idx}
+                                d={d}
+                                fill="none"
+                                stroke="#FCE026"
+                                strokeWidth="3.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            />
+                        ))}
+                    </g>
+                </svg>
+            </div>
 
-                    {/* Headline de alto impacto com palavra-poleiro no topo direito (sem texto acima) */}
-                    <div className="flex flex-col gap-4 sm:gap-5">
-                        <h1 className="font-poppins font-extrabold text-white text-[34px] sm:text-[52px] xl:text-[64px] leading-[1.04] tracking-[-0.03em]">
-                            Ativos digitais{' '}
-                            <span
-                                data-wolf-anchor="hero-word-que"
-                                data-wolf-kind="word"
-                                data-wolf-pose="sit-front"
-                                data-wolf-align="center"
-                                data-wolf-hero="true"
-                                data-wolf-priority="high"
-                                data-wolf-mobile="false"
-                                data-wolf-phrase="hero-clientes"
-                            >
-                                que
-                            </span>{' '}
-                            transformam acessos em{' '}
-                            <span data-wolf-phrase-target="hero-clientes" className="text-concept-yellow">
-                                clientes.
+            {/* Palco Split: Esquerda Editorial | Direita Showreel 16:9 sem corte */}
+            <div className="relative z-20 mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-16 xl:px-20 pt-8 sm:pt-12 lg:pt-14 pb-8 lg:pb-10 flex-1 flex items-center">
+                <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 sm:gap-10 xl:gap-12 w-full">
+                    {/* Coluna Editorial */}
+                    <div className="lg:col-span-6 flex flex-col gap-5 sm:gap-6">
+                        <div
+                            data-wolf-anchor="hero-badge"
+                            data-wolf-kind="card"
+                            data-wolf-pose="sit-front"
+                            data-wolf-align="right"
+                            data-wolf-hero="true"
+                            data-wolf-phrase="hero-clientes"
+                            className="inline-flex items-center gap-2.5 self-start border border-night-edge bg-night-card/90 px-3.5 py-2 rounded-full max-w-full"
+                        >
+                            <span className="w-2 h-2 rounded-full bg-concept-yellow flex-shrink-0" aria-hidden="true" />
+                            <span className="font-montserrat text-[10px] sm:text-xs font-bold tracking-[0.14em] sm:tracking-[0.18em] uppercase text-night-soft">
+                                Concept Digital · Sites, Sistemas &amp; Apps
                             </span>
-                        </h1>
-                        <p className="text-[15px] sm:text-lg lg:text-[19px] leading-relaxed text-night-soft max-w-[560px]">
-                            Landing pages de alto padrão, recepcionista de IA no WhatsApp, CRM próprio e sistemas sob medida — projetados com precisão cirúrgica para resolver o gargalo comercial do seu negócio.
-                        </p>
+                        </div>
+
+                        <div className="flex flex-col gap-3.5 sm:gap-4">
+                            <h1 className="font-poppins font-extrabold text-white text-[34px] sm:text-[48px] xl:text-[58px] leading-[1.05] tracking-[-0.03em]">
+                                Ativos digitais{' '}
+                                <span
+                                    data-wolf-anchor="hero-word-que"
+                                    data-wolf-kind="word"
+                                    data-wolf-pose="sit-front"
+                                    data-wolf-align="center"
+                                    data-wolf-hero="true"
+                                    data-wolf-priority="high"
+                                    data-wolf-mobile="false"
+                                    data-wolf-phrase="hero-clientes"
+                                >
+                                    que
+                                </span>{' '}
+                                transformam acessos em{' '}
+                                <span data-wolf-phrase-target="hero-clientes" className="text-concept-yellow">
+                                    clientes.
+                                </span>
+                            </h1>
+                            <p className="text-[15px] sm:text-base xl:text-[18px] leading-relaxed text-night-soft max-w-[560px]">
+                                Aplicativos sob medida, sistemas e CRM próprio, recepcionista de IA no WhatsApp e sites de alta conversão — engenharia digital completa para operar e escalar o seu negócio.
+                            </p>
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
+                            <WhatsAppLink
+                                buttonId="hero_cinema_whatsapp"
+                                thankYou
+                                message="Olá! Vi o site da Concept Digital e quero conversar sobre qual solução faz mais sentido para o meu negócio."
+                                className="group bg-concept-yellow text-concept-ink font-poppins font-bold text-[15px] sm:text-base px-6 min-h-[52px] rounded-full flex items-center justify-center gap-2.5 hover:bg-white transition-colors whitespace-nowrap"
+                            >
+                                <WhatsAppIcon className="w-5 h-5 flex-shrink-0 transition-transform group-hover:scale-110" />
+                                <span>Falar no WhatsApp</span>
+                            </WhatsAppLink>
+
+                            <a
+                                href="#servicos"
+                                className="min-h-[52px] px-5 rounded-full bg-night-card/90 border border-night-edge hover:border-concept-yellow text-white font-semibold text-[15px] sm:text-base flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                            >
+                                <span>Ver serviços</span>
+                                <span aria-hidden="true" className="text-concept-yellow">↓</span>
+                            </a>
+
+                            <a
+                                href={AI_DEMO_HASH}
+                                className="min-h-[52px] px-4 rounded-full border border-transparent hover:border-night-edge text-night-soft hover:text-concept-yellow font-medium text-sm sm:text-[15px] flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
+                            >
+                                <span className="w-2 h-2 rounded-full bg-whatsapp flex-shrink-0" aria-hidden="true" />
+                                <span>Testar IA ao vivo</span>
+                            </a>
+                        </div>
                     </div>
 
-                    {/* CTAs principais alinhados em linha única no desktop */}
-                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
-                        <WhatsAppLink
-                            buttonId="hero_cinema_whatsapp"
-                            thankYou
-                            message="Olá! Vi o site da Concept Digital e quero conversar sobre qual solução faz mais sentido para o meu negócio."
-                            className="group bg-concept-yellow text-concept-ink font-poppins font-bold text-[15px] sm:text-base px-6 min-h-[54px] rounded-full flex items-center justify-center gap-2.5 hover:bg-white transition-colors whitespace-nowrap"
+                    {/* Coluna Showreel 16:9 (sempre 16:9 íntegro no desktop e no mobile) */}
+                    <div className="lg:col-span-6 w-full">
+                        <div
+                            data-wolf-drop="true"
+                            data-wolf-drop-id="hero-showreel"
+                            data-wolf-kind="container"
+                            data-wolf-pose="sit-front"
+                            data-wolf-align="center"
+                            data-wolf-phrase="hero-clientes"
+                            className="rounded-2xl border border-night-edge bg-[#0A0F24] shadow-[0_28px_72px_rgba(0,0,0,0.65)] overflow-hidden"
                         >
-                            <WhatsAppIcon className="w-5 h-5 flex-shrink-0 transition-transform group-hover:scale-110" />
-                            <span>Falar no WhatsApp</span>
-                        </WhatsAppLink>
+                            <div className="relative aspect-video w-full bg-night group">
+                                <video
+                                    ref={previewRef}
+                                    src="/film/concept-film.mp4"
+                                    poster="/film/concept-film-poster.jpg"
+                                    className="h-full w-full object-contain"
+                                    playsInline
+                                    loop
+                                    muted
+                                    preload="metadata"
+                                    onPlay={() => setPlaying(true)}
+                                    onPause={() => setPlaying(false)}
+                                    aria-label="Prévia do showreel da Concept Digital apresentando aplicativos, CRM e sites reais"
+                                />
+                                <button
+                                    type="button"
+                                    onClick={() => setModalOpen(true)}
+                                    aria-label="Assistir ao filme completo com som"
+                                    className="absolute inset-0 flex items-center justify-center bg-black/15 hover:bg-black/30 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-concept-yellow"
+                                >
+                                    <span className="flex items-center gap-2.5 rounded-full bg-concept-yellow text-concept-ink font-poppins font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 sm:py-3 shadow-[0_12px_36px_rgba(0,0,0,0.55)] group-hover:scale-105 transition-transform">
+                                        <svg viewBox="0 0 24 24" className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" fill="currentColor" aria-hidden="true">
+                                            <path d="M8 5v14l11-7z" />
+                                        </svg>
+                                        <span>Assistir com som · 1:07</span>
+                                    </span>
+                                </button>
+                            </div>
 
-                        <a
-                            href="#servicos"
-                            className="min-h-[54px] px-6 rounded-full bg-night/85 border border-night-edge hover:border-concept-yellow text-white font-semibold text-[15px] sm:text-base flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-                        >
-                            <span>Ver serviços</span>
-                            <span aria-hidden="true" className="text-concept-yellow">↓</span>
-                        </a>
-
-                        <a
-                            href={AI_DEMO_HASH}
-                            className="min-h-[54px] px-4 rounded-full border border-transparent hover:border-night-edge text-night-soft hover:text-concept-yellow font-medium text-sm sm:text-[15px] flex items-center justify-center gap-2 transition-colors whitespace-nowrap"
-                        >
-                            <span className="w-2 h-2 rounded-full bg-whatsapp flex-shrink-0" aria-hidden="true" />
-                            <span>Testar IA ao vivo</span>
-                        </a>
+                            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-night-line bg-[#0D132B] px-3.5 sm:px-4 py-2.5">
+                                <div className="flex items-center gap-2 text-xs text-night-soft font-medium">
+                                    <span className="w-2 h-2 rounded-full bg-concept-yellow" aria-hidden="true" />
+                                    <span>Showreel 2026 · Apps, CRM &amp; Sites reais</span>
+                                </div>
+                                <div className="flex items-center gap-2" role="group" aria-label="Controles do showreel">
+                                    <button
+                                        type="button"
+                                        onClick={togglePreviewPlay}
+                                        className="min-h-[34px] px-3 rounded-full border border-night-edge bg-night text-night-soft hover:text-white hover:border-concept-yellow text-xs font-medium transition-colors"
+                                    >
+                                        {playing ? 'Pausar prévia' : 'Retomar prévia'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setModalOpen(true)}
+                                        className="min-h-[34px] px-3 rounded-full bg-concept-blue text-white hover:bg-concept-electric text-xs font-semibold transition-colors"
+                                    >
+                                        Tela cheia
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            {/* Barra Inferior: Controles do Filme (sem colidir com o ChatWidget flutuante) + Dados Reais */}
-            <div className="relative z-20 border-t border-night-line bg-night/92">
-                <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-20 lg:pr-64 py-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-                    {/* Dados reais verificáveis pelo portfólio */}
-                    <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs sm:text-sm">
-                        <div className="flex items-baseline gap-2">
-                            <strong className="font-poppins text-lg sm:text-xl font-bold text-white">{projects.length}</strong>
-                            <span className="text-night-muted">ativos no portfólio</span>
-                        </div>
-                        <div className="flex items-baseline gap-2">
-                            <strong className="font-poppins text-lg sm:text-xl font-bold text-concept-yellow">{clientCount}</strong>
-                            <span className="text-night-muted">clientes em operação real</span>
-                        </div>
-                        <div className="flex items-baseline gap-2">
-                            <strong className="font-poppins text-lg sm:text-xl font-bold text-white">{nicheCount}</strong>
-                            <span className="text-night-muted">nichos atendidos</span>
-                        </div>
+            {/* Barra Inferior: Dados Reais Verificáveis do Portfólio */}
+            <div className="relative z-20 border-t border-night-line bg-night/95">
+                <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-16 xl:px-20 lg:pr-64 py-4 flex flex-wrap items-center gap-x-8 gap-y-2 text-xs sm:text-sm">
+                    <div className="flex items-baseline gap-2">
+                        <strong className="font-poppins text-lg sm:text-xl font-bold text-white">{projects.length}</strong>
+                        <span className="text-night-muted">ativos no portfólio</span>
                     </div>
-
-                    {/* Controles acessíveis do vídeo institucional em linha única (WCAG 2.2.2) */}
-                    <div className="flex flex-wrap sm:flex-nowrap items-center gap-2" role="group" aria-label="Controles do filme institucional">
-                        <button
-                            type="button"
-                            onClick={toggleMute}
-                            className="min-h-[40px] px-3.5 rounded-full bg-concept-blue text-white hover:bg-concept-electric text-xs sm:text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap"
-                        >
-                            <svg viewBox="0 0 24 24" className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                                {muted ? (
-                                    <>
-                                        <path d="M11 5 6 9H2v6h4l5 4V5z" />
-                                        <path d="M22 9l-6 6M16 9l6 6" />
-                                    </>
-                                ) : (
-                                    <>
-                                        <path d="M11 5 6 9H2v6h4l5 4V5z" />
-                                        <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-                                        <path d="M19 5a10 10 0 0 1 0 14" />
-                                    </>
-                                )}
-                            </svg>
-                            <span>{muted ? 'Assistir com som' : 'Silenciar filme'}</span>
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={togglePlay}
-                            className="min-h-[40px] px-3.5 rounded-full border border-night-edge bg-night-card text-night-soft hover:text-white hover:border-concept-yellow text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
-                        >
-                            {playing ? 'Pausar vídeo' : 'Reproduzir vídeo'}
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={openFullscreen}
-                            className="min-h-[40px] px-3.5 rounded-full border border-night-edge bg-night-card text-night-soft hover:text-white hover:border-concept-yellow text-xs sm:text-sm font-medium transition-colors whitespace-nowrap"
-                        >
-                            Tela cheia
-                        </button>
+                    <div className="flex items-baseline gap-2">
+                        <strong className="font-poppins text-lg sm:text-xl font-bold text-concept-yellow">{clientCount}</strong>
+                        <span className="text-night-muted">clientes em operação real</span>
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                        <strong className="font-poppins text-lg sm:text-xl font-bold text-white">{nicheCount}</strong>
+                        <span className="text-night-muted">nichos atendidos</span>
                     </div>
                 </div>
             </div>
+
+            <HeroFilmModal open={modalOpen} onClose={() => setModalOpen(false)} />
         </section>
     );
 }

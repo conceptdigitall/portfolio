@@ -54,7 +54,7 @@ function parseRestPose(raw: string | undefined): WolfRestPose {
     return 'sit-front';
 }
 
-function isElementVisible(el: HTMLElement, rect: DOMRect): boolean {
+export function isElementVisible(el: HTMLElement, rect: DOMRect): boolean {
     if (rect.width < 24 || rect.height < 10) return false;
     if (el.closest('[hidden]')) return false;
     const style = window.getComputedStyle(el);
@@ -218,76 +218,4 @@ export function applyAnchorHighlight(
                 phraseEl.dataset.wolfPhraseOn = 'true';
             });
     }
-}
-
-export interface DropSearchInput {
-    originX: number;
-    originY: number;
-    vx: number;
-    vy: number;
-    currentAnchorId: string | null;
-}
-
-/**
- * Encontra o melhor container/card de pouso quando o usuário arrasta ou joga o lobo
- * para a esquerda, direita, cima ou baixo. Aceita tanto âncoras de scroll quanto
- * containers marcados com [data-wolf-drop="true"].
- */
-export function findDropTargetAnchor(
-    elements: HTMLElement[],
-    metrics: ViewportMetrics,
-    input: DropSearchInput
-): WolfResolvedAnchor | null {
-    const { originX, originY, vx, vy, currentAnchorId } = input;
-    const speed = Math.hypot(vx, vy);
-    const isThrow = speed >= 260;
-
-    // Projeta o ponto de queda considerando a direção e força do arremesso
-    const projX = originX + Math.max(-440, Math.min(440, vx * (isThrow ? 0.34 : 0.1)));
-    const projY = originY + Math.max(-520, Math.min(520, vy * (isThrow ? 0.36 : 0.1)));
-
-    const throwDown = vy > 260 && Math.abs(vy) >= Math.abs(vx) * 0.7;
-    const throwUp = vy < -260 && Math.abs(vy) >= Math.abs(vx) * 0.7;
-    const throwLeft = vx < -260 && Math.abs(vx) > Math.abs(vy) * 0.9;
-    const throwRight = vx > 260 && Math.abs(vx) > Math.abs(vy) * 0.9;
-
-    let best: { anchor: WolfResolvedAnchor; score: number } | null = null;
-    let fallback: { anchor: WolfResolvedAnchor; score: number } | null = null;
-
-    for (const el of elements) {
-        if (el.dataset.wolfKind === 'footer' && metrics.scrollRatio < 0.86) continue;
-        const rect = el.getBoundingClientRect();
-        if (!isElementVisible(el, rect)) continue;
-
-        // Mantém a posição horizontal próxima de onde o usuário soltou/jogou o lobo
-        const desiredRatio = rect.width > 1 ? Math.min(0.88, Math.max(0.12, (projX - rect.left) / rect.width)) : 0.5;
-        const resolved = resolveAnchorElement(el, metrics, desiredRatio);
-        if (!resolved) continue;
-
-        // Permite alcançar containers um pouco acima/abaixo da tela ao arremessar
-        if (resolved.viewY < -360 || resolved.viewY > metrics.vh + 420) continue;
-
-        const dx = resolved.viewX - projX;
-        const dy = resolved.viewY - projY;
-        const dist = Math.hypot(dx * 0.85, dy);
-
-        if (!fallback || dist < fallback.score) {
-            fallback = { anchor: resolved, score: dist };
-        }
-
-        // Filtro direcional quando o usuário joga explicitamente para um lado/cima/baixo
-        if (throwDown && resolved.viewY <= originY + 28) continue;
-        if (throwUp && resolved.viewY >= originY - 28) continue;
-        if (throwLeft && resolved.viewX >= originX - 24) continue;
-        if (throwRight && resolved.viewX <= originX + 24) continue;
-
-        let score = dist;
-        if (isThrow && resolved.id === currentAnchorId) score += 260;
-
-        if (!best || score < best.score) {
-            best = { anchor: resolved, score };
-        }
-    }
-
-    return (best ?? fallback)?.anchor ?? null;
 }
