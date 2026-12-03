@@ -199,10 +199,12 @@ export default function Systems() {
                         <article
                             key={c.name}
                             data-wolf-anchor={idx % 2 === 1 ? `sistemas-case-${idx}` : undefined}
-                            data-wolf-kind={idx % 2 === 1 ? 'card' : undefined}
-                            data-wolf-pose={idx % 2 === 1 ? 'sit-side' : undefined}
-                            data-wolf-align={idx % 2 === 1 ? 'right' : undefined}
-                            data-wolf-phrase={idx % 2 === 1 ? 'sistemas-ar' : undefined}
+                            data-wolf-drop={idx % 2 === 0 ? 'true' : undefined}
+                            data-wolf-drop-id={idx % 2 === 0 ? `sistemas-case-${idx}` : undefined}
+                            data-wolf-kind="card"
+                            data-wolf-pose="sit-side"
+                            data-wolf-align="right"
+                            data-wolf-phrase="sistemas-ar"
                             className="flex flex-col rounded-[28px] overflow-hidden border border-night-line bg-night-card hover:border-night-edge transition-colors"
                         >
                             <div className="relative aspect-[16/10] overflow-hidden border-b border-night-line bg-black">

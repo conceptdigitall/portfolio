@@ -11,9 +11,8 @@ import './wolf-runner.css';
 /**
  * Lobo-Guará protagonista vivo da Concept Digital:
  * - Entra pelo Hero, salta e senta sobre palavras, frases, cards e palcos reais
- * - Alterna entre rig lateral (correndo, andando, sentado de perfil, salto em arco)
- *   e rig frontal (sentado olhando pro usuário, salto frontal 2.5D)
- * - Destaca frases e bordas dos elementos por onde passa até sair pela direita no rodapé
+ * - Alterna entre rig lateral e rig frontal com curvas suaves (Freio longo / Pico suave)
+ * - Arrastável e arremessável: o usuário pode pegar e soltar/jogar em qualquer container
  */
 export default function WolfRunner() {
     const reducedMotion = useReducedMotion();
@@ -22,7 +21,6 @@ export default function WolfRunner() {
 
     const actorRef = useRef<HTMLDivElement>(null);
     const flipRef = useRef<HTMLDivElement>(null);
-    const clickHopRef = useRef<(() => void) | null>(null);
 
     const motionPaused = reducedMotion || userPaused;
 
@@ -42,7 +40,6 @@ export default function WolfRunner() {
     useWolfRuntime({
         actorRef,
         flipRef,
-        clickHopRef,
         motionPaused,
         onRigPoseChange: handleRigPoseChange,
     });
@@ -56,9 +53,8 @@ export default function WolfRunner() {
         >
             <div
                 ref={actorRef}
-                onClick={() => clickHopRef.current?.()}
                 style={{ transform: 'translate3d(-220px, 220px, 0)', transformOrigin: '50% 87.5%' }}
-                className="wr-sit-front wr-phase-none pointer-events-auto cursor-pointer absolute left-0 top-0 w-[62px] sm:w-[112px] will-change-transform select-none"
+                className="wr-sit-front wr-phase-none pointer-events-auto cursor-grab active:cursor-grabbing touch-none absolute left-0 top-0 w-[62px] sm:w-[112px] will-change-transform select-none"
             >
                 <div ref={flipRef} className="wr-flip">
                     {currentRig === 'front' ? (

@@ -74,3 +74,22 @@ test('computeSafeBounds protects sticky header and bottom-right ChatWidget on de
     assert.ok(mobileTop.minSafeY >= 115);
     assert.ok(mobileTop.maxX > mobileTop.minX + 100);
 });
+
+import { CURVES, evalBezier, evalJumpArc, smoothDamp } from '../src/lib/wolfPhysics.ts';
+
+test('evalBezier curves satisfy endpoints and monotonic easing characteristics', () => {
+    for (const curve of Object.values(CURVES)) {
+        assert.equal(evalBezier(curve, 0), 0);
+        assert.equal(evalBezier(curve, 1), 1);
+        const q1 = evalBezier(curve, 0.25);
+        const q2 = evalBezier(curve, 0.5);
+        const q3 = evalBezier(curve, 0.75);
+        assert.ok(q1 > 0 && q1 < q2 && q2 < q3 && q3 < 1);
+    }
+    // Freio longo avança mais rápido no começo e freia suavemente no final
+    assert.ok(evalBezier(CURVES.freioLongo, 0.3) > evalBezier(CURVES.arranqueTardio, 0.3));
+    assert.equal(evalJumpArc(0), 0);
+    assert.equal(evalJumpArc(0.5), 1);
+    assert.equal(evalJumpArc(1), 0);
+    assert.ok(smoothDamp(0, 100, 10, 0.016) > 10 && smoothDamp(0, 100, 10, 0.016) < 25);
+});

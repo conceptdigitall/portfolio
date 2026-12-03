@@ -2,16 +2,31 @@
 
 .wr-part {
     transform-box: view-box;
-    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease-out;
+    transition: transform 0.38s cubic-bezier(0.12, 0.88, 0.16, 1), opacity 0.28s ease-out;
 }
 
 .wr-flip {
     transform-origin: 50% 87.5%;
-    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 0.34s cubic-bezier(0.37, 0, 0.23, 1);
 }
 .wr-flip.wr-left {
     transform: scaleX(-1);
 }
+
+/* Estado suspenso enquanto o usuário arrasta o lobo */
+.wr-drag {
+    cursor: grabbing !important;
+}
+.wr-drag .wr-shadow {
+    opacity: 0 !important;
+    transform: scale(0.35);
+}
+.wr-drag .wr-front-sit-group {
+    transform: translateY(-4px) scale(1.03);
+}
+.wr-drag .wr-ear-left { transform: rotate(-10deg); }
+.wr-drag .wr-ear-right { transform: rotate(10deg); }
+.wr-drag .wr-front-tail { animation: wr-front-tail-wag 0.85s ease-in-out infinite; }
 
 .wr-gaze {
     transform: translate3d(var(--eye-x, 0px), var(--eye-y, 0px), 0);

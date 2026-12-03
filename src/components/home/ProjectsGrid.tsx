@@ -30,11 +30,13 @@ const ProjectCard = ({ project, index, totalCount }: { project: Project; index: 
             onClick={() => trackProjectClick(project)}
             aria-label={`${project.name}: ${action} (abre em nova aba)`}
             data-wolf-anchor={isWolfCard ? `projeto-card-${project.id}` : undefined}
-            data-wolf-kind={isWolfCard ? 'card' : undefined}
-            data-wolf-pose={isWolfCard ? (index === 2 ? 'sit-front' : 'sit-side') : undefined}
-            data-wolf-align={isWolfCard ? 'right' : undefined}
-            data-wolf-priority={index === 2 ? 'high' : undefined}
-            data-wolf-phrase={isWolfCard ? 'projetos-ativos' : undefined}
+            data-wolf-drop={!isWolfCard ? 'true' : undefined}
+            data-wolf-drop-id={!isWolfCard ? `projeto-card-${project.id}` : undefined}
+            data-wolf-kind="card"
+            data-wolf-pose={index === firstRowTarget ? 'sit-front' : 'sit-side'}
+            data-wolf-align="right"
+            data-wolf-priority={index === firstRowTarget ? 'high' : undefined}
+            data-wolf-phrase="projetos-ativos"
             className={`group flex flex-col rounded-[28px] overflow-hidden border transition-colors ${c
                 ? 'bg-concept-blue text-white border-concept-electric hover:bg-concept-darkblue'
                 : 'bg-night-card text-night-text border-night-line hover:border-concept-yellow'
@@ -77,6 +79,12 @@ const AiReceptionistCard = () => (
     <a
         href={AI_DEMO_HASH}
         aria-label="Recepcionista de IA: testar o simulador ao vivo (abre nesta página)"
+        data-wolf-drop="true"
+        data-wolf-drop-id="projeto-ia"
+        data-wolf-kind="card"
+        data-wolf-pose="sit-front"
+        data-wolf-align="center"
+        data-wolf-phrase="projetos-ativos"
         className="group relative flex flex-col rounded-[28px] overflow-hidden border border-concept-yellow/50 hover:border-concept-yellow bg-night-raise text-night-text transition-colors"
     >
         <div className="relative h-44 mx-2.5 mt-2.5 rounded-[20px] overflow-hidden bg-[#0B1238] p-4 flex flex-col justify-end gap-2">

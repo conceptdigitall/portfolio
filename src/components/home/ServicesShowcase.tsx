@@ -55,6 +55,12 @@ export default function ServicesShowcase() {
                 <div
                     role="tablist"
                     aria-label="Frentes de serviço da Concept Digital"
+                    data-wolf-drop="true"
+                    data-wolf-drop-id="servicos-tablist"
+                    data-wolf-kind="container"
+                    data-wolf-pose="sit-side"
+                    data-wolf-align="center"
+                    data-wolf-phrase="servicos-engenharia"
                     className="flex lg:flex-col gap-2 overflow-x-auto pb-2 lg:pb-0 -mx-4 px-4 sm:mx-0 sm:px-0"
                 >
                     {CONCEPT_SERVICES.map((service, index) => {

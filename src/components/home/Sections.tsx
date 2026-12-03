@@ -40,10 +40,12 @@ export const Process = () => (
                     <li
                         key={s.title}
                         data-wolf-anchor={isWolfStep ? `processo-step-${i}` : undefined}
-                        data-wolf-kind={isWolfStep ? 'step' : undefined}
-                        data-wolf-pose={isWolfStep ? (isLast ? 'sit-front' : 'sit-side') : undefined}
-                        data-wolf-align={isWolfStep ? 'center' : undefined}
-                        data-wolf-phrase={isWolfStep ? 'processo-entrega' : undefined}
+                        data-wolf-drop={!isWolfStep ? 'true' : undefined}
+                        data-wolf-drop-id={!isWolfStep ? `processo-step-${i}` : undefined}
+                        data-wolf-kind="step"
+                        data-wolf-pose={isLast ? 'sit-front' : 'sit-side'}
+                        data-wolf-align="center"
+                        data-wolf-phrase="processo-entrega"
                         className={`flex flex-col gap-3 pt-5 ${isLast ? 'border-t-2 border-concept-yellow' : 'border-t border-night-edge'}`}
                     >
                         <span className={`font-montserrat text-xs font-bold tracking-[0.16em] ${isLast ? 'text-concept-yellow' : 'text-concept-sky'}`}>

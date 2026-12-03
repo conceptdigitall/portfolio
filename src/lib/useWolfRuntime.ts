@@ -1,31 +1,26 @@
-import { useEffect, type MutableRefObject, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, type RefObject } from 'react';
+import { createWolfActorPresenter, followThrownTargetScroll } from './wolfActorDom';
 import {
     applyAnchorHighlight,
     computeSafeBounds,
+    findDropTargetAnchor,
     resolveAnchorElement,
     selectBestAnchor,
-    type ViewportMetrics,
 } from './wolfAnchors';
 import {
     buildJumpTrajectory,
+    CURVES,
+    evalBezier,
     pickCardStrollRatio,
+    smoothDamp,
     stepJumpTrajectory,
 } from './wolfPhysics';
-import {
-    getRigForPose,
-    type WolfJumpPhase,
-    type WolfJumpTrajectory,
-    type WolfPose,
-    type WolfResolvedAnchor,
-} from './wolfTypes';
-
-const POSE_CLASSES: WolfPose[] = ['idle', 'walk', 'run', 'sit-side', 'sit-front', 'jump-side', 'jump-front'];
-const PHASE_CLASSES: WolfJumpPhase[] = ['none', 'crouch', 'air-up', 'air-down', 'land'];
+import { createInitialDragState, useWolfDrag, type WolfDragState } from './useWolfDrag';
+import type { WolfJumpTrajectory, WolfPose, WolfResolvedAnchor } from './wolfTypes';
 
 interface UseWolfRuntimeParams {
     actorRef: RefObject<HTMLDivElement | null>;
     flipRef: RefObject<HTMLDivElement | null>;
-    clickHopRef: MutableRefObject<(() => void) | null>;
     motionPaused: boolean;
     onRigPoseChange: (pose: WolfPose) => void;
 }
@@ -33,36 +28,45 @@ interface UseWolfRuntimeParams {
 export function useWolfRuntime({
     actorRef,
     flipRef,
-    clickHopRef,
     motionPaused,
     onRigPoseChange,
 }: UseWolfRuntimeParams): void {
+    const dragRef = useRef<WolfDragState>(createInitialDragState());
+    const grabCbRef = useRef<(() => void) | null>(null);
+    const dropCbRef = useRef<((vx: number, vy: number) => void) | null>(null);
+    const clickCbRef = useRef<(() => void) | null>(null);
+
+    const handleGrabStart = useCallback(() => grabCbRef.current?.(), []);
+    const handleDrop = useCallback((vx: number, vy: number) => dropCbRef.current?.(vx, vy), []);
+    const handleClickTap = useCallback(() => clickCbRef.current?.(), []);
+
+    useWolfDrag({
+        actorRef,
+        disabled: motionPaused,
+        dragRef,
+        onGrabStart: handleGrabStart,
+        onDrop: handleDrop,
+        onClickTap: handleClickTap,
+    });
+
     useEffect(() => {
         const actor = actorRef.current;
         const flip = flipRef.current;
         if (!actor || !flip) return;
 
+        const dom = createWolfActorPresenter(actor, flip, onRigPoseChange);
         let anchorEls: HTMLElement[] = [];
+        let dropEls: HTMLElement[] = [];
         const refreshElements = () => {
             anchorEls = Array.from(document.querySelectorAll<HTMLElement>('[data-wolf-anchor]'));
+            dropEls = Array.from(document.querySelectorAll<HTMLElement>('[data-wolf-anchor], [data-wolf-drop="true"]'));
         };
         refreshElements();
 
-        const getMetrics = (): ViewportMetrics => {
-            const vw = window.innerWidth;
-            const vh = window.innerHeight;
-            const scrollY = window.scrollY;
-            const scrollable = Math.max(1, document.documentElement.scrollHeight - vh);
-            const scrollRatio = Math.min(1, Math.max(0, scrollY / scrollable));
-            return { vw, vh, scrollY, scrollRatio, wolfWidth: actor.offsetWidth || (vw < 640 ? 62 : 112) };
-        };
-
-        let pose: WolfPose = 'sit-front';
-        let phase: WolfJumpPhase = 'none';
-        let facingLeft = false;
         let activeAnchor: WolfResolvedAnchor | null = null;
         let currentRatioX = 0.75;
-        let strollTargetRatioX: number | null = null;
+        let stroll: { from: number; to: number; start: number; dur: number } | null = null;
+        let manualLockScrollY: number | null = null;
 
         let viewX = -140;
         let viewY = 260;
@@ -71,58 +75,28 @@ export function useWolfRuntime({
         let exitingRight = false;
         let exitedOffscreen = false;
         let nextStrollAt = performance.now() + 3800;
+        let lastFrameAt = performance.now();
         let raf = 0;
         let jump: WolfJumpTrajectory | null = null;
 
-        const syncPoseClasses = (nextPose: WolfPose, nextPhase: WolfJumpPhase = 'none') => {
-            if (nextPose !== pose) {
-                const prevPose = pose;
-                pose = nextPose;
-                POSE_CLASSES.forEach((p) => actor.classList.toggle(`wr-${p}`, p === nextPose));
-                if (
-                    getRigForPose(prevPose) !== getRigForPose(nextPose) ||
-                    prevPose === 'sit-side' ||
-                    nextPose === 'sit-side' ||
-                    prevPose === 'jump-front' ||
-                    nextPose === 'jump-front'
-                ) {
-                    onRigPoseChange(nextPose);
-                }
-            }
-            if (nextPhase !== phase) {
-                phase = nextPhase;
-                PHASE_CLASSES.forEach((ph) => actor.classList.toggle(`wr-phase-${ph}`, ph === nextPhase));
-            }
-        };
-
-        const setFacing = (left: boolean) => {
-            if (left === facingLeft) return;
-            facingLeft = left;
-            flip.classList.toggle('wr-left', left);
-        };
-
-        const renderActor = (scale = 1, pitchDeg = 0) => {
-            const w = actor.offsetWidth || 112;
-            const h = actor.offsetHeight || w * (160 / 220);
-            const signedPitch = facingLeft ? -pitchDeg : pitchDeg;
-            actor.style.transform = `translate3d(${(viewX - w * 0.5).toFixed(1)}px, ${(viewY - h * 0.875).toFixed(1)}px, 0) scale(${scale.toFixed(3)}) rotate(${signedPitch.toFixed(1)}deg)`;
-        };
-
-        const beginJumpTo = (target: WolfResolvedAnchor, now: number, customRatio?: number) => {
-            const live = resolveAnchorElement(target.el, getMetrics(), customRatio ?? target.ratioX) ?? target;
+        const beginJumpTo = (target: WolfResolvedAnchor, now: number, customRatio?: number, skipCrouch = false) => {
+            const live = resolveAnchorElement(target.el, dom.getMetrics(), customRatio ?? target.ratioX) ?? target;
             const dx = live.viewX - viewX;
-            jump = buildJumpTrajectory(viewX, viewY, live, now, window.scrollX, window.scrollY);
+            jump = buildJumpTrajectory(viewX, viewY, live, now, window.scrollX, window.scrollY, skipCrouch);
             activeAnchor = live;
             currentRatioX = live.ratioX;
-            strollTargetRatioX = null;
-            setFacing(jump.kind === 'jump-side' && Math.abs(dx) > 6 ? dx < 0 : false);
-            syncPoseClasses(jump.kind, 'crouch');
+            stroll = null;
+            dom.setFacing(jump.kind === 'jump-side' && Math.abs(dx) > 6 ? dx < 0 : false);
+            dom.syncPose(jump.kind, skipCrouch ? 'air-up' : 'crouch');
             applyAnchorHighlight(live, false);
         };
 
         const evaluateScrollTarget = (now: number) => {
-            if (entryRunActive) return;
-            const m = getMetrics();
+            if (entryRunActive || dragRef.current.active) return;
+            const m = dom.getMetrics();
+
+            if (manualLockScrollY !== null && Math.abs(m.scrollY - manualLockScrollY) < 160) return;
+            manualLockScrollY = null;
 
             if (m.scrollRatio >= 0.98) {
                 const footerEl = anchorEls.find((el) => el.dataset.wolfKind === 'footer');
@@ -132,8 +106,8 @@ export function useWolfRuntime({
                     if (footerAnchor && (!activeAnchor || activeAnchor.id !== footerAnchor.id)) {
                         beginJumpTo(footerAnchor, now, 0.2);
                     } else {
-                        setFacing(false);
-                        syncPoseClasses('run');
+                        dom.setFacing(false);
+                        dom.syncPose('run');
                     }
                 }
                 return;
@@ -153,9 +127,9 @@ export function useWolfRuntime({
                 currentRatioX = candidate.ratioX;
                 viewX = candidate.viewX;
                 viewY = candidate.viewY;
-                syncPoseClasses('sit-front', 'none');
+                dom.syncPose('sit-front', 'none');
                 applyAnchorHighlight(candidate, false);
-                renderActor();
+                dom.render(viewX, viewY);
                 return;
             }
 
@@ -164,9 +138,38 @@ export function useWolfRuntime({
             }
         };
 
+        grabCbRef.current = () => {
+            jump = stroll = null;
+            entryRunActive = exitingRight = exitedOffscreen = false;
+            dom.setFacing(false);
+            dom.syncPose('sit-front', 'none');
+        };
+
+        dropCbRef.current = (vx: number, vy: number) => {
+            refreshElements();
+            const m = dom.getMetrics();
+            const target = findDropTargetAnchor(dropEls, m, {
+                originX: viewX,
+                originY: viewY,
+                vx,
+                vy,
+                currentAnchorId: activeAnchor?.id ?? null,
+            });
+            if (!target) return;
+            manualLockScrollY = followThrownTargetScroll(target.viewY, m.vh, m.scrollY);
+            beginJumpTo(target, performance.now(), target.ratioX, true);
+        };
+
+        clickCbRef.current = () => {
+            if (motionPaused || jump || entryRunActive || exitingRight || !activeAnchor) return;
+            const nextRatio = pickCardStrollRatio(activeAnchor, currentRatioX) ?? currentRatioX;
+            activeAnchor = { ...activeAnchor, restPose: activeAnchor.restPose === 'sit-front' ? 'sit-side' : 'sit-front' };
+            beginJumpTo(activeAnchor, performance.now(), nextRatio);
+        };
+
         const initTimer = window.setTimeout(() => {
             refreshElements();
-            const m = getMetrics();
+            const m = dom.getMetrics();
             const initial = selectBestAnchor(anchorEls, m, null);
             if (!initial) return;
             activeAnchor = initial;
@@ -175,8 +178,8 @@ export function useWolfRuntime({
             if (motionPaused || m.scrollY >= 90) {
                 viewX = initial.viewX;
                 viewY = initial.viewY;
-                setFacing(initial.restPose === 'sit-side' && viewX > m.vw * 0.48);
-                syncPoseClasses(motionPaused ? 'sit-front' : initial.restPose, 'none');
+                dom.setFacing(initial.restPose === 'sit-side' && viewX > m.vw * 0.48);
+                dom.syncPose(motionPaused ? 'sit-front' : initial.restPose, 'none');
                 applyAnchorHighlight(initial, !motionPaused);
             } else {
                 const bounds = computeSafeBounds(m.vw, m.vh, m.wolfWidth, initial.viewY + 24);
@@ -184,34 +187,53 @@ export function useWolfRuntime({
                 viewX = -84;
                 viewY = Math.min(bounds.maxSafeY, initial.viewY + 24);
                 entryRunActive = true;
-                setFacing(false);
-                syncPoseClasses('run', 'none');
+                dom.setFacing(false);
+                dom.syncPose('run', 'none');
             }
-            renderActor();
+            dom.render(viewX, viewY);
         }, 360);
 
         const tick = (now: number) => {
-            const m = getMetrics();
+            const dt = Math.min(0.05, Math.max(0.004, (now - lastFrameAt) / 1000));
+            lastFrameAt = now;
+            const m = dom.getMetrics();
+
             if (motionPaused) {
                 const live = activeAnchor ? resolveAnchorElement(activeAnchor.el, m, currentRatioX) : null;
                 if (live) {
                     viewX = live.viewX;
                     viewY = live.viewY;
                 }
-                renderActor();
+                dom.render(viewX, viewY);
                 raf = window.requestAnimationFrame(tick);
                 return;
             }
 
-            if (entryRunActive && activeAnchor) {
+            if (dragRef.current.active) {
+                const d = dragRef.current;
+                viewX = smoothDamp(viewX, d.targetX, 22, dt);
+                viewY = smoothDamp(viewY, d.targetY, 22, dt);
+                if (d.pointerY < 68) window.scrollBy(0, -9);
+                else if (d.pointerY > m.vh - 68) window.scrollBy(0, 9);
+
+                const preview = findDropTargetAnchor(dropEls, m, {
+                    originX: viewX,
+                    originY: viewY,
+                    vx: d.vx * 0.3,
+                    vy: d.vy * 0.3,
+                    currentAnchorId: activeAnchor?.id ?? null,
+                });
+                if (preview) applyAnchorHighlight(preview, false);
+                dom.render(viewX, viewY, 1.04, 1.04, Math.max(-18, Math.min(18, d.vx * 0.016)));
+            } else if (entryRunActive && activeAnchor) {
                 const live = resolveAnchorElement(activeAnchor.el, m, activeAnchor.ratioX) ?? activeAnchor;
-                viewX += Math.max(3.4, (entryLaunchX - viewX) * 0.14);
+                viewX = smoothDamp(viewX, entryLaunchX + 18, 7.5, dt);
                 viewY = Math.min(m.vh - 36, live.viewY + 22);
-                if (viewX >= entryLaunchX - 4) {
+                if (viewX >= entryLaunchX - 2) {
                     entryRunActive = false;
                     beginJumpTo(live, now);
                 }
-                renderActor();
+                dom.render(viewX, viewY);
             } else if (jump) {
                 const live = activeAnchor ? resolveAnchorElement(activeAnchor.el, m, jump.toRatioX) : null;
                 if (live) {
@@ -221,97 +243,90 @@ export function useWolfRuntime({
                 const step = stepJumpTrajectory(jump, now, jump.fallbackDocX, jump.fallbackDocY);
                 viewX = step.docX - window.scrollX;
                 viewY = step.docY - window.scrollY;
-                syncPoseClasses(jump.kind, step.phase);
-                renderActor(step.depthScale, step.pitchDeg);
+                dom.syncPose(jump.kind, step.phase);
+                dom.render(viewX, viewY, step.depthScale * step.scaleX, step.depthScale * step.scaleY, step.pitchDeg);
 
                 if (step.done) {
                     jump = null;
                     if (exitingRight) {
-                        setFacing(false);
-                        syncPoseClasses('run', 'none');
+                        dom.setFacing(false);
+                        dom.syncPose('run', 'none');
                     } else {
                         const settle = activeAnchor?.restPose ?? 'sit-front';
-                        setFacing(settle === 'sit-side' && viewX > m.vw * 0.48);
-                        syncPoseClasses(settle, 'none');
+                        dom.setFacing(settle === 'sit-side' && viewX > m.vw * 0.48);
+                        dom.syncPose(settle, 'none');
                         applyAnchorHighlight(activeAnchor, true);
-                        nextStrollAt = now + 3800 + Math.random() * 1600;
+                        nextStrollAt = now + 4000 + Math.random() * 1800;
                     }
                 }
             } else if (exitingRight) {
                 const rect = activeAnchor?.el.getBoundingClientRect();
                 if (rect && rect.top <= m.vh + 40 && rect.top >= 80) viewY = Math.round(rect.top);
                 if (!exitedOffscreen) {
-                    setFacing(false);
-                    syncPoseClasses('run', 'none');
-                    viewX += m.vw < 640 ? 6.5 : 9.5;
+                    dom.setFacing(false);
+                    dom.syncPose('run', 'none');
+                    viewX += (m.vw < 640 ? 390 : 560) * dt;
                     if (viewX > m.vw + 130) {
                         exitedOffscreen = true;
-                        syncPoseClasses('idle', 'none');
+                        dom.syncPose('idle', 'none');
                         applyAnchorHighlight(null, false);
                     }
                 }
-                renderActor();
+                dom.render(viewX, viewY);
             } else if (activeAnchor) {
                 const live = resolveAnchorElement(activeAnchor.el, m, currentRatioX);
                 if (live) {
-                    // Mesmo card, frase nova (ex.: etapa ativa em Sistemas): só troca o destaque, sem pular
                     if (live.phraseId !== activeAnchor.phraseId) applyAnchorHighlight(live, false);
                     activeAnchor = live;
                     viewY = live.viewY;
-                    if (strollTargetRatioX !== null) {
-                        const diff = strollTargetRatioX - currentRatioX;
-                        if (Math.abs(diff) > 0.008) {
-                            currentRatioX += Math.sign(diff) * Math.min(Math.abs(diff), 0.0045);
-                            const moved = resolveAnchorElement(live.el, m, currentRatioX) ?? live;
-                            viewX = moved.viewX;
-                            setFacing(diff < 0);
-                            syncPoseClasses('walk', 'none');
+                    if (stroll) {
+                        const p = Math.min(1, (now - stroll.start) / stroll.dur);
+                        currentRatioX = stroll.from + (stroll.to - stroll.from) * evalBezier(CURVES.picoSuave, p);
+                        const moved = resolveAnchorElement(live.el, m, currentRatioX) ?? live;
+                        viewX = moved.viewX;
+                        if (p < 1) {
+                            dom.setFacing(stroll.to < stroll.from);
+                            dom.syncPose('walk', 'none');
                             applyAnchorHighlight(moved, false);
                         } else {
-                            currentRatioX = strollTargetRatioX;
-                            strollTargetRatioX = null;
-                            viewX = live.viewX;
-                            setFacing(live.restPose === 'sit-side' && viewX > m.vw * 0.48);
-                            syncPoseClasses(live.restPose, 'none');
+                            stroll = null;
+                            dom.setFacing(live.restPose === 'sit-side' && viewX > m.vw * 0.48);
+                            dom.syncPose(live.restPose, 'none');
                             nextStrollAt = now + 4400 + Math.random() * 2000;
                         }
                     } else {
                         viewX = live.viewX;
                         if (now >= nextStrollAt) {
-                            strollTargetRatioX = pickCardStrollRatio(live, currentRatioX);
-                            if (strollTargetRatioX === null) nextStrollAt = now + 4500;
+                            const nextRatio = pickCardStrollRatio(live, currentRatioX);
+                            if (nextRatio !== null) {
+                                const distPx = Math.abs(nextRatio - currentRatioX) * live.el.getBoundingClientRect().width;
+                                stroll = { from: currentRatioX, to: nextRatio, start: now, dur: Math.max(950, distPx * 6.5) };
+                            } else {
+                                nextStrollAt = now + 4500;
+                            }
                         }
                     }
                 }
-                renderActor();
+                dom.render(viewX, viewY);
             }
             raf = window.requestAnimationFrame(tick);
         };
 
         const onScrollOrResize = () => {
-            strollTargetRatioX = null;
-            nextStrollAt = performance.now() + 3200;
+            stroll = null;
+            nextStrollAt = performance.now() + 3400;
             evaluateScrollTarget(performance.now());
         };
         const onPointerMove = (e: PointerEvent) => {
-            if (motionPaused) return;
-            actor.style.setProperty('--eye-x', `${Math.max(-1.5, Math.min(1.5, (e.clientX - viewX) / 260)).toFixed(2)}px`);
-            actor.style.setProperty('--eye-y', `${Math.max(-1.1, Math.min(1.1, (e.clientY - (viewY - 40)) / 260)).toFixed(2)}px`);
+            if (!motionPaused && !dragRef.current.active) dom.updateGaze(e.clientX, e.clientY, viewX, viewY);
         };
         const onSectionNudge = () => {
             refreshElements();
             window.requestAnimationFrame(() => evaluateScrollTarget(performance.now()));
         };
 
-        clickHopRef.current = () => {
-            if (motionPaused || jump || entryRunActive || exitingRight || !activeAnchor) return;
-            const nextRatio = pickCardStrollRatio(activeAnchor, currentRatioX) ?? currentRatioX;
-            activeAnchor = { ...activeAnchor, restPose: activeAnchor.restPose === 'sit-front' ? 'sit-side' : 'sit-front' };
-            beginJumpTo(activeAnchor, performance.now(), nextRatio);
-        };
-
         const mo = new MutationObserver(refreshElements);
-        mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'data-wolf-anchor'] });
+        mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'data-wolf-anchor', 'data-wolf-drop'] });
 
         raf = window.requestAnimationFrame(tick);
         window.addEventListener('scroll', onScrollOrResize, { passive: true });
@@ -320,7 +335,7 @@ export function useWolfRuntime({
         window.addEventListener('concept:wolf-nudge', onSectionNudge);
 
         return () => {
-            clickHopRef.current = null;
+            grabCbRef.current = dropCbRef.current = clickCbRef.current = null;
             window.clearTimeout(initTimer);
             mo.disconnect();
             window.removeEventListener('scroll', onScrollOrResize);
@@ -330,5 +345,5 @@ export function useWolfRuntime({
             if (raf) window.cancelAnimationFrame(raf);
             applyAnchorHighlight(null, false);
         };
-    }, [actorRef, flipRef, clickHopRef, motionPaused, onRigPoseChange]);
+    }, [actorRef, flipRef, motionPaused, onRigPoseChange]);
 }
