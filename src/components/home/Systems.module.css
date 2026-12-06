@@ -27,7 +27,7 @@
 .stageCol { position: relative; }
 .stage {
     position: sticky;
-    top: max(168px, calc(50vh - 235px));
+    top: max(calc(var(--site-header-h, 85px) + 83px), calc(50vh - 235px));
     height: 500px;
     border: 1px solid var(--line);
     border-radius: 28px;
@@ -46,7 +46,8 @@
     .stageCol {
         order: -1;
         position: sticky;
-        top: 76px;
+        /* Gruda logo abaixo do header, seja qual for a altura dele nesta largura. */
+        top: var(--site-header-h, 77px);
         z-index: 20;
         background: linear-gradient(180deg, #06081A 88%, rgba(6, 8, 26, 0) 100%);
         padding: 44px 0 12px;

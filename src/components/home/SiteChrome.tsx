@@ -53,7 +53,7 @@ export const SiteHeader = () => {
 
     return (
         <header className="sticky top-0 z-40 border-b border-night-rule bg-night/95 backdrop-blur-md overflow-x-clip">
-            <div className="mx-auto max-w-[1440px] h-[76px] sm:h-[84px] px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
+            <div className="mx-auto max-w-[1440px] h-[calc(var(--site-header-h)-1px)] px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
                 <Link href="/" aria-label="Concept Digital, página inicial" className="min-w-0">
                     <Wordmark />
                 </Link>

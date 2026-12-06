@@ -10,6 +10,12 @@
     html {
         @apply scroll-smooth;
         color-scheme: dark;
+        /* Altura total do header fixo (linha + 1px de borda). Fonte única para tudo que gruda abaixo dele. */
+        --site-header-h: 77px;
+    }
+
+    @media (min-width: 640px) {
+        html { --site-header-h: 85px; }
     }
 
     ::selection {
