@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     alternates: { canonical: '/termos' },
 };
 
-const UPDATED = '28 de novembro de 2026';
+const UPDATED = '25 de dezembro de 2026';
 
 const H = ({ children }: { children: ReactNode }) => (
     <h2 className="font-poppins text-2xl lg:text-[28px] font-bold leading-tight pt-4">{children}</h2>
@@ -40,12 +40,16 @@ export default function Termos() {
 
                 <H>2. Escopo deste site e contratação</H>
                 <P>
-                    Este site tem finalidade informativa e comercial, apresentando o portfólio, demonstrações interativas e frentes de serviço da Concept Digital (landing pages, recepcionista de IA, CRM, e-commerce e sistemas sob medida). Não realizamos venda automática por este endereço: toda contratação ocorre mediante diagnóstico, proposta detalhada e contrato específico assinado entre as partes.
+                    Este site tem finalidade informativa e comercial, apresentando o portfólio, demonstrações interativas e frentes de serviço da Concept Digital (landing pages, recepcionista de IA, CRM, e-commerce e sistemas sob medida). A contratação desses serviços ocorre mediante diagnóstico, proposta detalhada e contrato específico assinado entre as partes. Os kits digitais são a exceção: podem ser comprados diretamente, com pagamento e acesso processados pela Kiwify.
                 </P>
 
                 <H>3. Cancelamento e reembolso</H>
                 <P>
-                    As condições de pagamento, cronograma, entregas, cancelamento e eventual reembolso são definidas em contrato próprio de prestação de serviços, sempre respeitando a legislação brasileira vigente, incluindo o Código de Defesa do Consumidor (Lei 8.078/1990) quando aplicável.
+                    Nos serviços, as condições de pagamento, cronograma, entregas, cancelamento e eventual reembolso são definidas em contrato próprio de prestação de serviços, sempre respeitando a legislação brasileira vigente, incluindo o Código de Defesa do Consumidor (Lei 8.078/1990) quando aplicável.
+                </P>
+
+                <P>
+                    Nos kits digitais, você pode desistir da compra em até 7 dias e receber o valor integral de volta, conforme o art. 49 do Código de Defesa do Consumidor. O pedido é feito pela própria Kiwify ou pelo nosso WhatsApp.
                 </P>
 
                 <H>4. Propriedade intelectual</H>

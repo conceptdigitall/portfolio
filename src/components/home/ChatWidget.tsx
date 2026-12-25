@@ -104,7 +104,8 @@ export default function ChatWidget() {
         }
     }, [messages, loading]);
 
-    if (pathname?.startsWith('/admin') || pathname?.startsWith('/dashboard')) return null;
+    // Em /kits o botão flutuante cobriria o botão de compra no celular.
+    if (pathname?.startsWith('/admin') || pathname?.startsWith('/dashboard') || pathname === '/kits') return null;
 
     const userQuestions = messages.filter((m) => m.role === 'user').map((m) => m.content);
     const waMessage = userQuestions.length
