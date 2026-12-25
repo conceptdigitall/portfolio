@@ -1,3 +1,4 @@
+import { KITS } from '@/data/kits';
 import { projects } from '@/data/portfolio';
 
 /**
@@ -22,6 +23,10 @@ SOLUÇÕES
 3. CRM próprio e gestão de leads: para quem já tem tráfego e perde vendas no WhatsApp.
 4. Sistemas sob demanda: web apps, sistemas internos, agendamento, delivery, e-commerce, automações e integrações de API.
 5. Segurança (Concept Cyber): auditoria de segurança de sites e sistemas e monitoramento mensal.
+
+KITS DIGITAIS
+${KITS.map((k) => `- ${k.name}: ${k.promise}`).join('\n')}
+Preço e compra ficam na página /kits deste site. Não informe o valor de cabeça.
 
 PROCESSO
 Diagnóstico → protótipo visual aprovado pelo cliente → desenvolvimento → entrega e onboarding → plano de manutenção mensal (opcional).

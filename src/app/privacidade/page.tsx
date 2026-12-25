@@ -15,7 +15,7 @@ export const metadata: Metadata = {
  * Revise se adicionar formulário, newsletter ou outra ferramenta.
  * Não é aconselhamento jurídico: vale uma revisão de um advogado.
  */
-const UPDATED = '28 de novembro de 2026';
+const UPDATED = '25 de dezembro de 2026';
 
 const H = ({ children }: { children: ReactNode }) => (
     <h2 className="font-poppins text-2xl lg:text-[28px] font-bold leading-tight pt-4">{children}</h2>
@@ -47,6 +47,7 @@ export default function Privacidade() {
                     <LI><strong className="text-night-text">Vercel Analytics:</strong> contagem de visitas e desempenho do site, sem cookies e sem identificar você.</LI>
                     <LI><strong className="text-night-text">Assistente virtual (chat):</strong> as mensagens que você escreve são enviadas à Anthropic, empresa que fornece a inteligência artificial, apenas para gerar a resposta. Não escreva dados sensíveis no chat.</LI>
                     <LI><strong className="text-night-text">WhatsApp:</strong> ao clicar em um botão de WhatsApp, a conversa acontece no aplicativo do WhatsApp (Meta), com as regras de privacidade dele.</LI>
+                    <LI><strong className="text-night-text">Compra de kits (Kiwify):</strong> o pagamento acontece no site da Kiwify, que coleta os dados da compra com as regras de privacidade dela. Este site não recebe os dados do seu cartão. A Kiwify nos informa os dados necessários para liberar o acesso e dar suporte.</LI>
                 </ul>
 
                 <H>Para que usamos</H>
@@ -56,7 +57,7 @@ export default function Privacidade() {
                 <P>Consentimento (cookies do Google Analytics e do Meta Pixel) e legítimo interesse (métricas sem identificação e segurança do site).</P>
 
                 <H>Com quem compartilhamos</H>
-                <P>Apenas com os fornecedores que fazem o site funcionar: Vercel (hospedagem), Supabase (banco de dados das métricas), Google, Meta e Anthropic, nas situações descritas acima. Alguns deles guardam dados fora do Brasil.</P>
+                <P>Apenas com os fornecedores que fazem o site funcionar: Vercel (hospedagem), Supabase (banco de dados das métricas), Google, Meta, Anthropic e Kiwify, nas situações descritas acima. Alguns deles guardam dados fora do Brasil.</P>
 
                 <H>Por quanto tempo</H>
                 <P>Métricas anônimas de navegação são mantidas por até 24 meses para análise de desempenho do site. Conversas iniciadas no WhatsApp permanecem enquanto houver relação comercial ou até que você solicite a exclusão.</P>

@@ -28,6 +28,7 @@ const Wordmark = ({ size = 'text-sm sm:text-base' }: { size?: string }) => (
 
 const NAV = [
     { href: '/#servicos', label: 'Serviços' },
+    { href: '/kits', label: 'Kits' },
     { href: '/#sistemas', label: 'Sistemas' },
     { href: '/#projetos', label: 'Projetos' },
     { href: '/#simulador-ia', label: 'Recepcionista IA' },
@@ -58,7 +59,7 @@ export const SiteHeader = () => {
                     <Wordmark />
                 </Link>
 
-                <nav aria-label="Principal" className="hidden lg:flex items-center gap-6 xl:gap-8">
+                <nav aria-label="Principal" className="hidden xl:flex items-center gap-8">
                     {NAV.map((n) => (
                         <Link
                             key={n.href}
@@ -88,7 +89,7 @@ export const SiteHeader = () => {
                         aria-expanded={menuOpen}
                         aria-controls="mobile-nav-drawer"
                         aria-label={menuOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
-                        className="lg:hidden min-h-[44px] min-w-[44px] rounded-full border border-night-edge bg-night-card text-white flex items-center justify-center hover:border-concept-yellow transition-colors"
+                        className="xl:hidden min-h-[44px] min-w-[44px] rounded-full border border-night-edge bg-night-card text-white flex items-center justify-center hover:border-concept-yellow transition-colors"
                     >
                         {menuOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
                     </button>
@@ -99,7 +100,7 @@ export const SiteHeader = () => {
                 <nav
                     id="mobile-nav-drawer"
                     aria-label="Menu mobile"
-                    className="lg:hidden border-t border-night-line bg-night px-4 py-4 flex flex-col gap-1"
+                    className="xl:hidden border-t border-night-line bg-night px-4 py-4 flex flex-col gap-1"
                 >
                     {NAV.map((n) => (
                         <Link

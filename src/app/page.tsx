@@ -1,5 +1,6 @@
 import HeroCinema from '@/components/home/HeroCinema';
 import ServicesShowcase from '@/components/home/ServicesShowcase';
+import KitsSection from '@/components/kits/KitsSection';
 import ProjectsGrid from '@/components/home/ProjectsGrid';
 import Systems from '@/components/home/Systems';
 import WolfScrollRail from '@/components/home/WolfScrollRail';
@@ -7,6 +8,9 @@ import WolfSectionDivider from '@/components/home/WolfSectionDivider';
 import WolfRunner from '@/components/home/WolfRunner';
 import { Process, ContactCTA } from '@/components/home/Sections';
 import { Faq, Testimonials, Team } from '@/components/home/Trust';
+
+// O preço de lançamento dos kits muda por data: a home é refeita a cada hora.
+export const revalidate = 3600;
 
 export default function Home() {
     return (
@@ -22,6 +26,7 @@ export default function Home() {
                 direction="ltr"
             />
             <ServicesShowcase />
+            <KitsSection />
             <WolfSectionDivider
                 postureId="mira"
                 chapterFrom="02 · Passada"
