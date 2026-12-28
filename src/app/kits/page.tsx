@@ -12,7 +12,7 @@ const DESCRIPTION = 'Kits digitais da Concept Digital para configurar o WhatsApp
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-    title: TITLE,
+    title: 'Kit de WhatsApp Business para pequenos negócios',
     description: DESCRIPTION,
     alternates: { canonical: '/kits' },
     openGraph: {

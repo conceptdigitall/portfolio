@@ -26,10 +26,10 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
     title: {
-        default: "Concept Digital | Landing Pages, CRMs e Sistemas na Baixada Santista",
+        default: "Criação de Sites em Santos e Baixada Santista | Concept Digital",
         template: "%s | Concept Digital",
     },
-    description: "Engenharia de vendas e design para negócios da Baixada Santista. Landing pages de alta conversão, CRM próprio, e-commerce e sistemas sob medida.",
+    description: "Criação de sites, landing pages, lojas virtuais, CRM e sistemas sob medida em Santos, Cubatão, Guarujá, São Vicente e Praia Grande. Fale no WhatsApp.",
     keywords: ["criação de sites", "landing page", "CRM", "WhatsApp", "e-commerce", "sistemas sob medida", "Santos", "Baixada Santista", "Cubatão", "São Vicente", "Guarujá"],
     alternates: { canonical: "/" },
     openGraph: {
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     icons: {
         icon: [
             { url: "/favicon.ico" },
-            { url: "/favicon.svg", type: "image/svg+xml" },
+            // O favicon.svg fica de fora: é uma foto embutida de 1 MB, baixada só para o ícone da aba.
             { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
         ],
         apple: [
@@ -64,12 +64,14 @@ export const metadata: Metadata = {
 const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
+    "@id": `${SITE_URL}/#empresa`,
     name: SITE_NAME,
     url: SITE_URL,
     image: `${SITE_URL}/opengraph-image`,
     logo: `${SITE_URL}/logo-concept2.png`,
-    description: "Landing pages de alta conversão, CRM próprio, e-commerce e sistemas sob medida.",
+    description: "Criação de sites, landing pages, lojas virtuais, CRM e sistemas sob medida.",
     telephone: `+${WHATSAPP_NUMBER}`,
+    sameAs: ["https://www.instagram.com/conceptdigita.l/"],
     areaServed: ["Santos", "São Vicente", "Cubatão", "Guarujá", "Praia Grande", "Baixada Santista"],
     address: { "@type": "PostalAddress", addressRegion: "SP", addressCountry: "BR" },
 };
