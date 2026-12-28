@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Breadcrumbs from '@/components/Breadcrumbs';
 import AiReceptionistDemo from '@/components/home/AiReceptionistDemo';
 import WhatsAppLink, { WhatsAppIcon } from '@/components/home/WhatsAppLink';
-import { RESPONSE_PROMISE } from '@/lib/site';
+import { RESPONSE_PROMISE, SITE_NAME } from '@/lib/site';
 import { 
   Bot, 
   Clock, 
@@ -15,11 +15,24 @@ import {
   XCircle 
 } from 'lucide-react';
 
+const TITLE = 'Recepcionista de IA para WhatsApp';
+const DESCRIPTION =
+  'Agente de inteligência artificial no WhatsApp que atende 24h, responde com as regras do seu negócio, qualifica leads e agenda horários automaticamente.';
+
 export const metadata: Metadata = {
-  title: 'Recepcionista de IA para WhatsApp | Concept Digital',
-  description:
-    'Agente de inteligência artificial no WhatsApp que atende 24h, responde com as regras do seu negócio, qualifica leads e agenda horários automaticamente.',
+  // O layout já acrescenta "| Concept Digital" no fim do título.
+  title: TITLE,
+  description: DESCRIPTION,
   alternates: { canonical: '/recepcionista-ia' },
+  openGraph: {
+    title: TITLE,
+    description: DESCRIPTION,
+    url: '/recepcionista-ia',
+    siteName: SITE_NAME,
+    locale: 'pt_BR',
+    type: 'website',
+    images: [{ url: '/opengraph-image', width: 1200, height: 630 }],
+  },
 };
 
 const COMPARISON = [
